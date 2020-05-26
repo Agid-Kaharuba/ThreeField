@@ -1,8 +1,10 @@
-import {Color, Euler, Group, InstancedMesh, Matrix4, MeshBasicMaterial} from "three";
+import {Color, Euler, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3} from "three";
 
 const MagnitudeIncrement = 0.1;
 
 export default class VectorFieldArrows {
+
+    static arrowStartDirection = new Vector3(0, 1, 0);
 
     constructor(geometry) {
         this.geometry = geometry;
@@ -25,6 +27,8 @@ export default class VectorFieldArrows {
             let matrix = new Matrix4();
             let translationMatrix = new Matrix4();
             let rotationMatrix = new Matrix4();
+            let quaternion = new Quaternion();
+            let lookDirection = new Vector3();
 
             this.meshStates[m] = {
                 index: 0,
@@ -32,10 +36,9 @@ export default class VectorFieldArrows {
 
                 setState(vec, pos) {
                     translationMatrix.makeTranslation(pos.x, pos.y, pos.z);
-                    let rotation = vec.clone().multiplyScalar(2 * Math.PI);
-                    rotationMatrix.makeRotationFromEuler(
-                        new Euler(rotation.x, rotation.y, rotation.z, "XYZ")
-                    );
+                    lookDirection.copy(vec).normalize();
+                    quaternion.setFromUnitVectors(VectorFieldArrows.arrowStartDirection, lookDirection);
+                    rotationMatrix.makeRotationFromQuaternion(quaternion);
                     matrix.multiplyMatrices(translationMatrix, rotationMatrix);
                     this.mesh.setMatrixAt(this.index++, matrix);
                 }
