@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
+import * as vectorfieldRenderer from "./vectorfield/vectorfieldRenderer";
 
 export function attachToCanvas() {
 
     // Setup scene.
     let scene = new THREE.Scene();
+    vectorfieldRenderer.createScene(scene);
     // Setup camera.
     let camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 500);
     camera.position.z = 100;
@@ -40,7 +42,7 @@ export function attachToCanvas() {
     let particleMaterial = new THREE.PointsMaterial({color: 0xff0000});
 
     let points = new THREE.Points(geometry, particleMaterial);
-    scene.add(points);
+    // scene.add(points);
     // }}}
 
     let clock = new THREE.Clock();
@@ -97,6 +99,7 @@ export function attachToCanvas() {
         controls.update();
 
         // Render.
+        vectorfieldRenderer.animate();
         moveVertices();
         // This forces the geometry to be re-rendered.
         geometry.dispose();
