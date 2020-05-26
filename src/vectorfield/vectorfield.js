@@ -4,6 +4,7 @@ export default class Vectorfield {
 
     constructor(size) {
         this.size = size;
+        this.strength = 1;
         this._values = new Array(size.x)
             .fill(null)
             .map(xArr => new Array(size.y)
@@ -59,4 +60,55 @@ export default class Vectorfield {
             vec.set(Math.random(), Math.random(), Math.random());
         });
     }
+
+    /**
+     * @param {Vector3} pos
+     * @return {Vector3}
+     */
+    getForceAtPos(pos) {
+        return this.getForceAt(pos.x, pos.y, pos.z);
+    }
+
+    /**
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Number} z
+     * @return {Vector3}
+     */
+    getForceAt(x, y, z) {
+        let lowerX = Math.floor(x);
+        let lowerY = Math.floor(y);
+        let lowerZ = Math.floor(z);
+
+        let higherX = Math.ceil(x);
+        let higherY = Math.ceil(y);
+        let higherZ = Math.ceil(z);
+
+        let p000 = this.getAt(lowerX, lowerY, lowerZ);
+        let p100 = this.getAt(higherX, lowerY, lowerZ);
+        let p010 = this.getAt(lowerX, higherY, lowerZ);
+        let p110 = this.getAt(higherX, higherY, lowerZ);
+        let p001 = this.getAt(lowerX, lowerY, higherZ);
+        let p101 = this.getAt(higherX, lowerY, higherZ);
+        let p011 = this.getAt(lowerX, higherY, higherZ);
+        let p111 = this.getAt(higherX, higherY, higherZ);
+
+        return trilinearInterpolation(p000, p100, p010, p110, p001, p101, p011, p111)
+            .normalize()
+            .multiplyScalar(this.strength);
+    }
+}
+
+function linearInterpolation(p1, p2) {
+    return new Vector3().lerpVectors(p1, p2, 0.5);
+}
+
+function bilinearInterpolation(p00, p01, p10, p11) {
+    return linearInterpolation(p00, p10).add(linearInterpolation(p01, p11))
+}
+
+function trilinearInterpolation(p000, p100, p010, p110, p001, p101, p011, p111) {
+    let c0 = bilinearInterpolation(p000, p001, p100, p101);
+    let c1 = bilinearInterpolation(p010, p011, p110, p111);
+    return linearInterpolation(c0, c1);
 }
