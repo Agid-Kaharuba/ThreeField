@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
-import * as vectorfieldRenderer from "./vectorfield/vectorfieldRenderer";
+import VFR from "./vectorfield/VFR";
 
 export function attachToCanvas() {
 
     // Setup scene.
     let scene = new THREE.Scene();
-    vectorfieldRenderer.createScene(scene);
+    VFR.createScene(scene);
     // Setup camera.
     let camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 500);
-    camera.position.z = 100;
-    camera.position.x = 100;
+    camera.position.z = 10;
+    camera.position.x = 10;
 
     // Create renderer.
     let renderer = new THREE.WebGLRenderer();
@@ -99,7 +99,7 @@ export function attachToCanvas() {
         controls.update();
 
         // Render.
-        vectorfieldRenderer.animate();
+        VFR.animate();
         moveVertices();
         // This forces the geometry to be re-rendered.
         geometry.dispose();

@@ -2,7 +2,7 @@ import {Color, Euler, Group, InstancedMesh, Matrix4, MeshBasicMaterial} from "th
 
 const MagnitudeIncrement = 0.1;
 
-export default class VectorFieldMeshes {
+export default class VectorFieldArrows {
 
     constructor(geometry) {
         this.geometry = geometry;
@@ -30,9 +30,12 @@ export default class VectorFieldMeshes {
                 index: 0,
                 mesh: mesh,
 
-                setState(vec, x, y, z) {
-                    translationMatrix.makeTranslation(x, y, z);
-                    rotationMatrix.makeRotationFromEuler(new Euler(vec.x, vec.y, vec.z, "XYZ"));
+                setState(vec, pos) {
+                    translationMatrix.makeTranslation(pos.x, pos.y, pos.z);
+                    let rotation = vec.clone().multiplyScalar(2 * Math.PI);
+                    rotationMatrix.makeRotationFromEuler(
+                        new Euler(rotation.x, rotation.y, rotation.z, "XYZ")
+                    );
                     matrix.multiplyMatrices(translationMatrix, rotationMatrix);
                     this.mesh.setMatrixAt(this.index++, matrix);
                 }
@@ -40,8 +43,8 @@ export default class VectorFieldMeshes {
         }
     }
 
-    findClosestMeshState(normal) {
-        let length = normal.lengthSq() / 3;
+    findClosestMeshState(vector) {
+        let length = vector.lengthSq() / 3;
         let index = this.getNearestIndex(length);
         return this.meshStates[index];
     }

@@ -4,20 +4,33 @@ export default class Vectorfield {
 
     constructor(size) {
         this.size = size;
-        this._values = new Array(size)
+        this._values = new Array(size.x)
             .fill(null)
-            .map(xArr => new Array(size)
+            .map(xArr => new Array(size.y)
                 .fill(null)
-                .map(yArr => new Array(size)
-                .fill(new Vector3(0.5, 0.5, 0.5))));
+                .map(yArr => new Array(size.z)
+                    .fill(null)
+                    .map(zArr => new Vector3(0, 0, 0))));
+    }
+
+    get volumeSize() {
+        return this.size.x * this.size.y * this.size.z;
     }
 
     getAt(x, y, z) {
         return this._values[x][y][z];
     }
 
+    getAtPos(vector) {
+        return this._values[vector.x][vector.y][vector.z];
+    }
+
     setAt(x, y, z, vector) {
         this.getAt(x, y, z).copy(vector);
+    }
+
+    setAtPos(pos, vector) {
+        this.getAtPos(pos).copy(vector);
     }
 
     setAll(vector) {
@@ -27,14 +40,14 @@ export default class Vectorfield {
     }
 
     forAllPositions(callback) {
-        for (let x = 0; x < this.size; x++) for (let y = 0; y < this.size; y++) for (let z = 0; z < this.size; z++) {
-            callback(x, y, z);
+        for (let x = 0; x < this.size.x; x++) for (let y = 0; y < this.size.y; y++) for (let z = 0; z < this.size.z; z++) {
+            callback(new Vector3(x, y, z));
         }
     }
 
     forAllVectors(callback) {
-        this.forAllPositions((x, y, z) => {
-            callback(this.getAt(x, y, z), x, y, z);
+        this.forAllPositions((pos) => {
+            callback(this.getAtPos(pos), pos);
         });
     }
 

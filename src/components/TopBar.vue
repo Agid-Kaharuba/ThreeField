@@ -13,6 +13,9 @@
 
 <script>
     import DropdownMenu from "./DropdownMenu";
+    import FGAParser from "../vectorfield/FGAParser";
+    import VFR from "../vectorfield/VFR";
+    import FileIO from "../util/FileIO";
 
     export default {
         name: "TopBar",
@@ -21,21 +24,12 @@
         },
 
         methods: {
-            onFileMenuSelect(item, index) {
-
-                if (item === "Load Vector Field") {
-                    let input = document.createElement("input");
-                    input.type = "file";
-                    input.onchange = (event) => {
-                        let reader = new FileReader();
-
-                        reader.onloadend = (event) => {
-                            console.log("finished loading!", JSON.stringify(event.target.result));
-                        };
-
-                        reader.readAsText(event.target.files[0]);
-                    };
-                    input.click();
+            async onFileMenuSelect(item, index) {
+                if (index === 4) {
+                    let data = await FileIO.runFileUpload();
+                    VFR.vectorfield = FGAParser.readString(data);
+                    VFR.createArrows();
+                    console.log("Done loading fga!");
                 }
             }
         }
