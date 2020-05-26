@@ -30,6 +30,7 @@ function createArrows() {
     separation = separation.multiplyScalar(VFR.spacing);
     arrows.group.position.set(separation.x, separation.y, separation.z);
     addArrowsToScene(arrows.group);
+    console.log(VFR.vectorfield);
 }
 
 function addArrowsToScene(obj) {

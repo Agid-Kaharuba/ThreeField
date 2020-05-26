@@ -57,7 +57,7 @@ export default class Vectorfield {
      */
     randomizeAll() {
         this.forAllVectors((vec) => {
-            vec.set(Math.random(), Math.random(), Math.random());
+            vec.set((Math.random() * 2) - 1, (Math.random() * 2) - 1, (Math.random() * 2) - 1);
         });
     }
 
