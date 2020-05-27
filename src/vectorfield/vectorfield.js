@@ -1,0 +1,116 @@
+import {Vector3} from "three";
+
+export default class Vectorfield {
+
+    constructor(size) {
+        this.size = size;
+        this.strength = 1;
+        this._values = new Array(size.x)
+            .fill(null)
+            .map(xArr => new Array(size.y)
+                .fill(null)
+                .map(yArr => new Array(size.z)
+                    .fill(null)
+                    .map(zArr => new Vector3(0, 0, 0))));
+    }
+
+    get volumeSize() {
+        return this.size.x * this.size.y * this.size.z;
+    }
+
+    getAt(x, y, z) {
+        return this._values[x][y][z];
+    }
+
+    getAtPos(vector) {
+        return this._values[vector.x][vector.y][vector.z];
+    }
+
+    setAt(x, y, z, vector) {
+        this.getAt(x, y, z).copy(vector);
+    }
+
+    setAtPos(pos, vector) {
+        this.getAtPos(pos).copy(vector);
+    }
+
+    setAll(vector) {
+        this.forAllVectors((vec) => {
+            vec.copy(vector);
+        });
+    }
+
+    forAllPositions(callback) {
+        for (let x = 0; x < this.size.x; x++) for (let y = 0; y < this.size.y; y++) for (let z = 0; z < this.size.z; z++) {
+            callback(new Vector3(x, y, z));
+        }
+    }
+
+    forAllVectors(callback) {
+        this.forAllPositions((pos) => {
+            callback(this.getAtPos(pos), pos);
+        });
+    }
+
+    /**
+     * Useful for testing.
+     */
+    randomizeAll() {
+        this.forAllVectors((vec) => {
+            vec.set((Math.random() * 2) - 1, (Math.random() * 2) - 1, (Math.random() * 2) - 1);
+        });
+    }
+
+    /**
+     * @param {Vector3} pos
+     * @return {Vector3}
+     */
+    getForceAtPos(pos) {
+        return this.getForceAt(pos.x, pos.y, pos.z);
+    }
+
+    /**
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Number} z
+     * @return {Vector3}
+     */
+    getForceAt(x, y, z) {
+        // For now, return no force when outside the vector field.
+        if ((x < 0 && x > this.size.x) || (y < 0 && x > this.size.y) || (z < 0 && z > this.size.z)) return new Vector3(0, 0, 0);
+        let lowerX = Math.floor(x);
+        let lowerY = Math.floor(y);
+        let lowerZ = Math.floor(z);
+
+        let higherX = Math.ceil(x);
+        let higherY = Math.ceil(y);
+        let higherZ = Math.ceil(z);
+
+        let p000 = this.getAt(lowerX, lowerY, lowerZ);
+        let p100 = this.getAt(higherX, lowerY, lowerZ);
+        let p010 = this.getAt(lowerX, higherY, lowerZ);
+        let p110 = this.getAt(higherX, higherY, lowerZ);
+        let p001 = this.getAt(lowerX, lowerY, higherZ);
+        let p101 = this.getAt(higherX, lowerY, higherZ);
+        let p011 = this.getAt(lowerX, higherY, higherZ);
+        let p111 = this.getAt(higherX, higherY, higherZ);
+
+        return trilinearInterpolation(p000, p100, p010, p110, p001, p101, p011, p111)
+            .normalize()
+            .multiplyScalar(this.strength);
+    }
+}
+
+function linearInterpolation(p1, p2) {
+    return new Vector3().lerpVectors(p1, p2, 0.5);
+}
+
+function bilinearInterpolation(p00, p01, p10, p11) {
+    return linearInterpolation(p00, p10).add(linearInterpolation(p01, p11))
+}
+
+function trilinearInterpolation(p000, p100, p010, p110, p001, p101, p011, p111) {
+    let c0 = bilinearInterpolation(p000, p001, p100, p101);
+    let c1 = bilinearInterpolation(p010, p011, p110, p111);
+    return linearInterpolation(c0, c1);
+}
