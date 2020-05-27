@@ -77,7 +77,7 @@ export default class Vectorfield {
      */
     getForceAt(x, y, z) {
         // For now, return no force when outside the vector field.
-        if ((x < 0 && x > this.size.x) || (y < 0 && x > this.size.y) || (z < 0 && z > this.size.z)) return new Vector3(0, 0, 0);
+        if ((x < 0 || x > this.size.x - 1) || (y < 0 || y > this.size.y - 1) || (z < 0 || z > this.size.z - 1)) return new Vector3(0, 0, 0);
         let lowerX = Math.floor(x);
         let lowerY = Math.floor(y);
         let lowerZ = Math.floor(z);
@@ -99,6 +99,7 @@ export default class Vectorfield {
             .normalize()
             .multiplyScalar(this.strength);
     }
+
 }
 
 function linearInterpolation(p1, p2) {
