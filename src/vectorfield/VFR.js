@@ -18,7 +18,8 @@ function createArrows() {
 
     VFR.vectorfield.forAllVectors((vec, pos) => {
         let meshState = arrows.findClosestMeshState(vec);
-        meshState.setState(vec, pos.multiplyScalar(VFR.spacing));
+        if (meshState)
+            meshState.setState(vec, pos.multiplyScalar(VFR.spacing));
     });
 
     console.log("Created vectorfield of volume", VFR.vectorfield.volumeSize, " with " , arrows.group.children.length, " vector mesh arrows!");

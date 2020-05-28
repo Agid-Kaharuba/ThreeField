@@ -1,10 +1,12 @@
-import {Color, Euler, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3} from "three";
-
-const MagnitudeIncrement = 0.1;
+import { Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from "three";
 
 export default class VectorFieldArrows {
 
     static arrowStartDirection = new Vector3(0, 1, 0);
+    static maxStrength = 4;
+    static minStrength = 0.25;
+    static strengthRange = VectorFieldArrows.maxStrength - VectorFieldArrows.minStrength;
+    static arrowVariety = 25;
 
     constructor(geometry) {
         this.geometry = geometry;
@@ -15,12 +17,12 @@ export default class VectorFieldArrows {
         this.meshStates = {};
         this.group = new Group();
 
-        for (let i = 0; i <= 1; i += MagnitudeIncrement) {
-            let m = this.getNearestIndex(i);
-            let hue = m * 270;
+        for (let i = 0; i < VectorFieldArrows.arrowVariety; i++) {
+            let m = i / VectorFieldArrows.arrowVariety;
+            let hue = m * 300;
             let color = new Color(`hsl(${hue}, 100%, 40%)`);
 
-            let material = new MeshBasicMaterial({color: color, opacity: 0.5, transparent: true});
+            let material = new MeshBasicMaterial({ color: color });
             let mesh = new InstancedMesh(this.geometry, material, meshSize);
             this.group.add(mesh);
 
@@ -30,7 +32,7 @@ export default class VectorFieldArrows {
             let quaternion = new Quaternion();
             let lookDirection = new Vector3();
 
-            this.meshStates[m] = {
+            this.meshStates[i] = {
                 index: 0,
                 mesh: mesh,
 
@@ -47,12 +49,14 @@ export default class VectorFieldArrows {
     }
 
     findClosestMeshState(vector) {
-        let length = vector.lengthSq() / 3;
+        let length = vector.length();
         let index = this.getNearestIndex(length);
         return this.meshStates[index];
     }
 
-    getNearestIndex(value) {
-        return Math.round(value * 10) / 10;
+    getNearestIndex(length) {
+        let potentialIndex = Math.floor(
+            ((length - VectorFieldArrows.minStrength) / VectorFieldArrows.strengthRange) * VectorFieldArrows.arrowVariety);
+        return Math.min(VectorFieldArrows.arrowVariety - 1, potentialIndex);
     }
 }
