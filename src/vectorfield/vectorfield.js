@@ -1,17 +1,28 @@
 import {Vector3} from "three";
+import VFR from "./VFR";
 
 export default class Vectorfield {
 
     constructor(size) {
         this.size = size;
         this.strength = 1;
+        this._volumeSize = this.size.x * this.size.y * this.size.z;
         this._values = new Array(this.volumeSize)
             .fill(null)
             .map(e => new Vector3(0, 0, 0));
+        this._centerPos = new Vector3(
+            this.size.x / 2,
+            this.size.y / 2,
+            this.size.z / 2
+        );
+    }
+
+    get centerPos() {
+        return this._centerPos;
     }
 
     get volumeSize() {
-        return this.size.x * this.size.y * this.size.z;
+        return this._volumeSize;
     }
 
     getAtIndex(index) {
@@ -80,6 +91,8 @@ export default class Vectorfield {
      * @return {Vector3}
      */
     getForceAt(x, y, z) {
+        // For now, return no force when outside the vector field.
+        if ((x < 0 || x > this.size.x - 1) || (y < 0 || y > this.size.y - 1) || (z < 0 || z > this.size.z - 1)) return new Vector3(0, 0, 0);
         let lowerX = Math.floor(x);
         let lowerY = Math.floor(y);
         let lowerZ = Math.floor(z);
@@ -101,6 +114,7 @@ export default class Vectorfield {
             .normalize()
             .multiplyScalar(this.strength);
     }
+
 }
 
 function linearInterpolation(p1, p2) {

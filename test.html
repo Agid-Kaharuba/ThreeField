@@ -1,0 +1,198 @@
+<html>
+  <head>
+    <title>Simple Geometry Test</title>
+  </head>
+
+  <style>
+  body {margin: 0;}
+  canvas {width: 100%; height: 100%;}
+  </style>
+
+  <body>
+    <!--include the three.js library-->
+   <script src="js/three.js"> </script>
+   <!--and the trackball code-->
+   <script src="js/OrbitControls.js"> </script>
+
+    <style>
+    			body {
+    				font-family: Monospace;
+    				background-color: #000;
+    				color: #fff;
+    				margin: 0px;
+    				overflow: hidden;
+    			}
+    			#info {
+    				position: absolute;
+    				top: 10px;
+    				width: 100%;
+    				text-align: center;
+    			}
+    </style>
+
+
+    <script>
+
+    //create the scene
+    var scene = new THREE.Scene( );
+    var ratio = window.innerWidth/window.innerHeight;
+    //create the perspective camera
+    //for parameters see https://threejs.org/docs/#api/cameras/PerspectiveCamera
+    var camera = new THREE.PerspectiveCamera(45,ratio,0.1,1000);
+
+    //set the camera position
+    camera.position.set(100,0,100);
+    // and the direction
+	  camera.lookAt(0,0,1);
+
+    //create the webgl renderer
+    var renderer = new THREE.WebGLRenderer( );
+
+    //set the size of the rendering window
+    renderer.setSize(window.innerWidth,window.innerHeight);
+
+    //add the renderer to the current document
+    document.body.appendChild(renderer.domElement );
+
+    controls = new THREE.OrbitControls( camera, renderer.domElement );
+    let numParticles = 100000;
+    let randomRange = 20;
+
+    let vertices = new Float32Array(numParticles * 3);
+
+    function fillRandomParticles() {
+        for (let i = 0; i < numParticles; i+=3) {
+            vertices[i] = Math.random(200);
+            vertices[i + 1] =Math.random(200);
+            vertices[i + 2] = Math.random(200);
+        }
+    }
+    // Create particles {{{
+    var geometry = new THREE.BufferGeometry();
+    geometry.addAttribute("position", new THREE.BufferAttribute(vertices, 3));
+    let particleMaterial = new THREE.PointsMaterial({color: 0xff0000});
+
+    let points = new THREE.Points(geometry, particleMaterial);
+    scene.add(points);
+    // }}}
+    let direction = 1;
+    let clock = new THREE.Clock();
+
+    function moveVertices() {
+        let delta = clock.getDelta();
+
+        for (let i = 0; i < vertices.length; i++) {
+            let isX = i % 3 == 0;
+            let isY = i % 3 == 1;
+            let isZ = i % 3 == 2;
+            let speed = 25;//Math.random(1.5);
+            if (isX)
+            {
+                // moving on x axis
+                let x = vertices[i];
+                let y = vertices[i] + 1;
+                let z = vertices[i] + 2;
+                if(direction == 1)
+                {
+                    vertices[i] += speed * delta;
+                }
+                else if( direction == 0)
+                {
+                    vertices[i] -= speed * delta;
+                }
+                if(vertices[i] >= 50)
+                {
+                  direction = 0;
+                }
+                else if(vertices[i] <= 0)
+                {
+                  direction = 1;
+                }
+            }
+            if (isY)
+            {
+                // moving on y axis
+                  let x = vertices[i];
+                  let y = vertices[i] + 1;
+                  let z = vertices[i] + 2;
+                  if(direction == 1)
+                  {
+                      vertices[i] += speed * delta;
+                  }
+                  else if( direction == 0)
+                  {
+                    vertices[i] -= speed * delta;
+                  }
+                  if(vertices[i] >= 50)
+                  {
+                    direction = 0;
+                  }
+                  else if(vertices[i] <= 0)
+                  {
+                    direction = 1;
+                  }
+            }
+            if (isZ)
+            {
+                // moving on z axis
+                    let x = vertices[i];
+                    let y = vertices[i] + 1;
+                    let z = vertices[i] + 2;
+                    if(direction == 1)
+                    {
+                        vertices[i] += speed * delta;
+                    }
+                    else if( direction == 0)
+                    {
+                      vertices[i] -= speed * delta;
+                    }
+                    if(vertices[i] >= 50)
+                    {
+                      direction = 0;
+                    }
+                    else if(vertices[i] <= 0)
+                    {
+                      direction = 1;
+                    }
+                }
+            /*if ( vertices[i] >= 50)
+            {
+              vertices[i] = Math.random(10);
+            }*/
+
+
+            }
+          }
+
+//}
+    function animate() {
+
+        // Update controls.
+        controls.update();
+
+        // Render.
+        moveVertices();
+        // This forces the geometry to be re-rendered.
+        geometry.dispose();
+        renderer.render(scene, camera);
+
+        requestAnimationFrame(animate)
+    }
+
+    window.addEventListener("resize", () => {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        // Update Aspect ratio. Do this so the aspect ratio remains consistent.
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+
+        // Set canvas size to new size.
+        renderer.setSize(width, height);
+    });
+
+    fillRandomParticles();
+    animate();
+    </script>
+  </body>
+</html>

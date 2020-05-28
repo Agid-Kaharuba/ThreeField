@@ -3,7 +3,7 @@ import {OBJLoader} from "three/examples/jsm/loaders/OBJLoader";
 import {Vector3} from "three";
 import VectorFieldArrows from "./vectorFieldArrows";
 
-const VFR = {createArrows, createScene, animate};
+const VFR = {createArrows, initialise, animate};
 VFR.vectorfield = new Vectorfield(new Vector3(8, 8, 8));
 VFR.spacing = 1;
 VFR.arrowSize = 2.5;
@@ -23,15 +23,7 @@ function createArrows() {
     });
 
     console.log("Created vectorfield of volume", VFR.vectorfield.volumeSize, " with " , arrows.group.children.length, " vector mesh arrows!");
-    let separation = new Vector3(
-        -VFR.vectorfield.size.x / 2,
-        0,
-        -VFR.vectorfield.size.z / 2
-    );
-    separation = separation.multiplyScalar(VFR.spacing);
-    arrows.group.position.set(separation.x, separation.y, separation.z);
     addArrowsToScene(arrows.group);
-    console.log(VFR.vectorfield);
 }
 
 function addArrowsToScene(obj) {
@@ -45,8 +37,8 @@ function addArrowsToScene(obj) {
     lastArrowGroup = obj;
 }
 
-function createScene(incomingScene) {
-    scene = incomingScene;
+function initialise(inScene) {
+    scene = inScene;
     const objLoader = new OBJLoader();
     VFR.vectorfield.randomizeAll();
 
