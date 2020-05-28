@@ -1,11 +1,11 @@
-import {numberSocket, vector3Socket} from "./sockets";
+import { numberSocket, vector3Socket } from "./sockets";
 import OutputComponent from "./components/OutputComponent";
 import NumberComponent from "./components/NumberComponent";
 import Vector3Component from "./components/Vector3Component";
 import OperationComponent from "./components/OperationComponent";
 import SingleOperationComponent from "./components/SingleOperationComponent";
 import ConstantComponent from "./components/ConstantComponent";
-import {Vector3} from "three";
+import { Vector3 } from "three";
 import { MathOperations } from "./operations/mathOperations";
 import SplitComponent from "./components/SplitComponent";
 import { Vector3Operations } from "./operations/vector3Operations";
@@ -45,15 +45,22 @@ const componentRegister = {
         this.common.register(new NumberComponent());
         this.common.register(new Vector3Component());
         this.common.register(new SplitComponent());
-        this.common.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, {socket: vector3Socket}));
-        this.common.register(new SingleOperationComponent("Length", Vector3Operations.length, {inSocket: vector3Socket, outSocket: numberSocket}));
+        this.common.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, { socket: vector3Socket }));
+        this.common.register(new SingleOperationComponent("Length", Vector3Operations.length, {
+            inSocket: vector3Socket,
+            outSocket: numberSocket
+        }));
 
         this.arithmetic.register(new OperationComponent("Add", MathOperations.add));
         this.arithmetic.register(new OperationComponent("Subtract", MathOperations.subtract));
+        this.arithmetic.register(new OperationComponent("Divide", MathOperations.divide));
         this.arithmetic.register(new OperationComponent("Multiply", MathOperations.multiply));
         this.arithmetic.register(new SingleOperationComponent("Sin", MathOperations.sin));
         this.arithmetic.register(new SingleOperationComponent("Cos", MathOperations.cos));
         this.arithmetic.register(new ConstantComponent("PI", numberSocket, Math.PI));
+        this.arithmetic.register(new SingleOperationComponent("Negate", MathOperations.negate));
+        this.arithmetic.register(new OperationComponent("Power", MathOperations.power, { socket: numberSocket }));
+        this.arithmetic.register(new SingleOperationComponent("Square Root", MathOperations.sqrt, { socket: numberSocket }));
 
         this.input.register(this.positionComponent);
     },

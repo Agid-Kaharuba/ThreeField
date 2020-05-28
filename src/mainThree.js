@@ -2,6 +2,7 @@ import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
 import VFR from "./vectorfield/VFR";
 import particlesystem from "./particles/particlesystem";
+import { Group } from "three";
 
 let canvas;
 let boundingRect;
@@ -15,8 +16,11 @@ export function attachToCanvas() {
 
     // Setup scene.
     let scene = new THREE.Scene();
-    VFR.createScene(scene);
-    particlesystem.initialise(scene);
+    let visualizerGroup = new Group();
+    VFR.initialise(visualizerGroup);
+    particlesystem.initialise(visualizerGroup);
+    visualizerGroup.position.copy(VFR.vectorfield.centerPos.clone().negate());
+    scene.add(visualizerGroup);
 
     // Setup camera.
     camera = new THREE.PerspectiveCamera(75, boundingRect.width / boundingRect.height, 0.1, 500);
