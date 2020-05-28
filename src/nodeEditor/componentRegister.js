@@ -9,12 +9,16 @@ import {Vector3} from "three";
 import { MathOperations } from "./operations/mathOperations";
 import SplitComponent from "./components/SplitComponent";
 import { Vector3Operations } from "./operations/vector3Operations";
+import Rete from "rete";
+import { ComponentCategory } from "./componentCategory";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
     positionComponent: new ConstantComponent("Position", vector3Socket, new Vector3()),
-    single: [],
-    primary: [],
+    single: new ComponentCategory("Single"),
+    common: new ComponentCategory("Common"),
+    arithmetic: new ComponentCategory("Arithmetic"),
+    input: new ComponentCategory("Input"),
 
     injectPosition(pos) {
         this.positionComponent.constant = pos;
@@ -25,32 +29,42 @@ const componentRegister = {
     },
 
     getAllComponents() {
-        return [...this.single, ...this.primary];
+        return [...this.single.getAll(),
+            ...this.common.getAll(),
+            ...this.arithmetic.getAll(),
+            ...this.input.getAll()];
     },
 
     isSingledOut(component) {
-        return this.single.includes(component);
+        return Boolean(this.single.get(component.name));
     },
 
     initialise() {
-        this.single = [
-            this.outputComponent,
-        ];
+        this.single.register(this.outputComponent);
 
-        this.primary = [
-            this.positionComponent,
-            new NumberComponent(),
-            new Vector3Component(),
-            new SplitComponent(),
-            new OperationComponent("Add", MathOperations.add),
-            new OperationComponent("Subtract", MathOperations.subtract),
-            new OperationComponent("Multiply", MathOperations.multiply),
-            new SingleOperationComponent("Sin", MathOperations.sin),
-            new SingleOperationComponent("Cos", MathOperations.cos),
-            new SingleOperationComponent("Normalize", Vector3Operations.normalize, {socket: vector3Socket}),
-            new SingleOperationComponent("Length", Vector3Operations.length, {inSocket: vector3Socket, outSocket: numberSocket}),
-            new ConstantComponent("PI", numberSocket, Math.PI),
-        ];
+        this.common.register(new NumberComponent());
+        this.common.register(new Vector3Component());
+        this.common.register(new SplitComponent());
+        this.common.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, {socket: vector3Socket}));
+        this.common.register(new SingleOperationComponent("Length", Vector3Operations.length, {inSocket: vector3Socket, outSocket: numberSocket}));
+
+        this.arithmetic.register(new OperationComponent("Add", MathOperations.add));
+        this.arithmetic.register(new OperationComponent("Subtract", MathOperations.subtract));
+        this.arithmetic.register(new OperationComponent("Multiply", MathOperations.multiply));
+        this.arithmetic.register(new SingleOperationComponent("Sin", MathOperations.sin));
+        this.arithmetic.register(new SingleOperationComponent("Cos", MathOperations.cos));
+        this.arithmetic.register(new ConstantComponent("PI", numberSocket, Math.PI));
+
+        this.input.register(this.positionComponent);
+    },
+
+    /**
+     * @param {Rete.Component} component
+     */
+    getCategory(component) {
+        return this.common.validate(component)
+            || this.arithmetic.validate(component)
+            || this.input.validate(component)
     }
 };
 

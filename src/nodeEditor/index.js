@@ -17,8 +17,14 @@ const nodeEditor = {
         this.editor.use(ConnectionPlugin);
         this.editor.use(VueRenderPlugin);
         this.editor.use(ContextMenuPlugin, {
+            searchBar: true,
+            delay: 10,
+
             allocate(component) {
-                return componentRegister.isSingledOut(component) ? null : [];
+                if (componentRegister.isSingledOut(component)) return null;
+
+                let category = componentRegister.getCategory(component);
+                return category ? [category] : [];
             }
         });
 
