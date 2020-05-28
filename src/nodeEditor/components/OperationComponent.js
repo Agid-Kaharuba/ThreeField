@@ -8,10 +8,12 @@ export default class OperationComponent extends Rete.Component {
     }
 
     async builder(node) {
-        node.addInput(new Input("main", "Main value", valueSocket, false));
-        node.addInput(new Input("secondary", "Secondary value", valueSocket, false));
+        let mainInput = new Input("main", "Main value", valueSocket, false);
+        let secondaryInput = new Input("secondary", "Secondary value", valueSocket, false);
 
-        node.addOutput(new Output("out", "Out", valueSocket));
+        node.addInput(mainInput)
+            .addInput(secondaryInput)
+            .addOutput(new Output("out", "Out", valueSocket));
     }
 
     worker(node, inputs, outputs, ...args) {

@@ -1,6 +1,6 @@
-import Rete, {Output} from "rete";
+import Rete, { Input, Output } from "rete";
 import {numberSocket} from "../sockets";
-import {NumberControl} from "../controls/NumberControl";
+import NumberControl from "../controls/NumberControl";
 
 export default class NumberComponent extends Rete.Component {
     constructor() {
@@ -8,8 +8,12 @@ export default class NumberComponent extends Rete.Component {
     }
 
     async builder(node) {
-        node.addOutput(new Output("out", "Number", numberSocket));
-        node.addControl(new NumberControl("num"));
+        let numberInput = new Input("in", "In", numberSocket);
+
+        numberInput.addControl(new NumberControl("num"));
+
+        node.addInput(numberInput)
+            .addOutput(new Output("out", "Number", numberSocket));
     }
 
     worker(node, inputs, outputs, ...args) {

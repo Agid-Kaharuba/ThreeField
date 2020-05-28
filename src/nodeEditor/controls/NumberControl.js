@@ -1,11 +1,11 @@
 import Rete from "rete";
 import VueNumberControl from "./NumberControl.vue";
 
-export class NumberControl extends Rete.Control {
+export default class NumberControl extends Rete.Control {
     constructor(rkey, {label, readonly} = {}) {
         super(rkey);
         this.component = VueNumberControl;
-        this.props = {rkey, label};
+        this.props = {rkey, label, readonly};
     }
 
     setValue(value) {

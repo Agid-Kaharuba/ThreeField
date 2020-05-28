@@ -1,7 +1,8 @@
 <template>
-    <div>
-        {{label}}
-        <input class="number-input" type="number" @dblclick.stop v-model="value" @input="change"/>
+    <div class="number-control">
+        <label>{{label}}</label>
+        <input type="number" step="any"
+               :readonly="readonly" @dblclick.stop v-model="value" @input="change"/>
     </div>
 </template>
 
@@ -15,7 +16,8 @@
             "rkey",
             "getData",
             "putData",
-            "label"
+            "label",
+            "readonly"
         ],
 
         data() {
@@ -26,12 +28,13 @@
 
         mounted() {
             if (!this.rkey) return;
-            this.value = this.getData(this.rkey) || 0;
+            this.value = this.getData(this.rkey) || this.value;
         },
 
         methods: {
 
             change(event) {
+                console.log(this.value);
                 if (!this.rkey) return;
 
                 this.putData(this.rkey, this.value);
@@ -42,9 +45,16 @@
 </script>
 
 <style scoped>
-    .number-input {
-        width: 60%;
-        padding: 2px 8px;
+    .number-control label {
+        padding-right: 4px;
+        width: 16vw;
+    }
+
+    .number-control input {
+        width: 6vw;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        padding-left: 8px;
         border: #303030 solid 2px;
         border-radius: 6px;
     }

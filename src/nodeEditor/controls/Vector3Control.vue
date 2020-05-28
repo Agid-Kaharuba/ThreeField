@@ -1,0 +1,71 @@
+<template>
+    <div class="vector3-control">
+        <label>X</label>
+        <input type="number" step="any"
+               @dblclick.stop v-model="value.x" @input="change"/>
+        <label>Y</label>
+        <input type="number" step="any"
+               @dblclick.stop v-model="value.y" @input="change"/>
+        <label>Z</label>
+        <input type="number" step="any"
+               @dblclick.stop v-model="value.z" @input="change"/>
+    </div>
+</template>
+
+<script>
+    import nodeEditor from "../index";
+    import { Vector3 } from "three";
+
+    export default {
+        name: "NumberControl",
+
+        props: [
+            "rkey",
+            "getData",
+            "putData",
+        ],
+
+        data() {
+            return {
+                value: new Vector3(0, 0, 0)
+            }
+        },
+
+        mounted() {
+            if (!this.rkey) return;
+            this.value = this.getData(this.rkey) || this.value;
+        },
+
+        methods: {
+
+            change(event) {
+                console.log(this.value);
+                if (!this.rkey) return;
+
+                this.putData(this.rkey, this.value);
+                nodeEditor.editor.trigger("process");
+            }
+        }
+    }
+</script>
+
+<style scoped>
+    .vector3-control {
+        width: 18vw;
+    }
+
+    .vector3-control label {
+        margin-right: 2px;
+    }
+
+    .vector3-control input {
+        width: 3.2vw;
+        margin-right: 4px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        padding-left: 8px;
+        border: #303030 solid 2px;
+        border-radius: 6px;
+        font-size: 11pt;
+    }
+</style>
