@@ -1,5 +1,5 @@
 <template>
-    <div id="top-bar">
+    <div id="top-bar" class="tool-panel">
         <DropdownMenu label="File" :content="[
             'Save',
             'Load',
@@ -39,7 +39,6 @@
 <style scoped>
     #top-bar {
         overflow: hidden;
-        background-color: #4e4e4e;
         display: flex;
     }
 </style>

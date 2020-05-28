@@ -2,22 +2,29 @@ import * as THREE from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
 import VFR from "./vectorfield/VFR";
 
+let canvas;
+let boundingRect;
+let camera;
+let renderer;
+
 export function attachToCanvas() {
+    // Get canvas from the dom.
+    canvas = document.querySelector("#canvas");
+    boundingRect = canvas.getBoundingClientRect();
 
     // Setup scene.
     let scene = new THREE.Scene();
     VFR.createScene(scene);
     // Setup camera.
-    let camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 500);
+    camera = new THREE.PerspectiveCamera(75, boundingRect.width / boundingRect.height, 0.1, 500);
     camera.position.z = 10;
     camera.position.x = 10;
 
     // Create renderer.
-    let renderer = new THREE.WebGLRenderer();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer = new THREE.WebGLRenderer();
+    renderer.setSize(boundingRect.width, boundingRect.height);
 
     // Add renderer to html dom.
-    let canvas = document.querySelector("#canvas");
     canvas.appendChild(renderer.domElement);
 
     // Orbit controls
@@ -108,18 +115,21 @@ export function attachToCanvas() {
         requestAnimationFrame(animate)
     }
 
-    window.addEventListener("resize", () => {
-        let width = window.innerWidth;
-        let height = window.innerHeight;
-
-        // Update Aspect ratio. Do this so the aspect ratio remains consistent.
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-
-        // Set canvas size to new size.
-        renderer.setSize(width, height);
-    });
+    window.addEventListener("resize", updateCanvasSize);
 
     fillRandomParticles();
     animate();
+}
+
+export function updateCanvasSize() {
+    boundingRect = canvas.getBoundingClientRect();
+    let width = boundingRect.width;
+    let height = boundingRect.height;
+
+    // Update Aspect ratio. Do this so the aspect ratio remains consistent.
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    // Set canvas size to new size.
+    renderer.setSize(width, height);
 }
