@@ -5,25 +5,29 @@ export default class Vectorfield {
     constructor(size) {
         this.size = size;
         this.strength = 1;
-        this._values = new Array(size.x)
+        this._values = new Array(this.volumeSize)
             .fill(null)
-            .map(xArr => new Array(size.y)
-                .fill(null)
-                .map(yArr => new Array(size.z)
-                    .fill(null)
-                    .map(zArr => new Vector3(0, 0, 0))));
+            .map(e => new Vector3(0, 0, 0));
     }
 
     get volumeSize() {
         return this.size.x * this.size.y * this.size.z;
     }
 
+    getAtIndex(index) {
+        return this._values[index];
+    }
+
     getAt(x, y, z) {
-        return this._values[x][y][z];
+        return this._values[x + this.size.y * (y + this.size.z * z)];
     }
 
     getAtPos(vector) {
-        return this._values[vector.x][vector.y][vector.z];
+        return this.getAt(vector.x, vector.y, vector.z);
+    }
+
+    setAtIndex(index, vector) {
+        this.getAtIndex(index).copy(vector);
     }
 
     setAt(x, y, z, vector) {
