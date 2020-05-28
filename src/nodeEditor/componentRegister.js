@@ -6,7 +6,9 @@ import OperationComponent from "./components/OperationComponent";
 import SingleOperationComponent from "./components/SingleOperationComponent";
 import ConstantComponent from "./components/ConstantComponent";
 import {Vector3} from "three";
-import { mathOperations } from "./operations/mathOperations";
+import { MathOperations } from "./operations/mathOperations";
+import SplitComponent from "./components/SplitComponent";
+import { Vector3Operations } from "./operations/vector3Operations";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -39,11 +41,14 @@ const componentRegister = {
             this.positionComponent,
             new NumberComponent(),
             new Vector3Component(),
-            new OperationComponent("Add", mathOperations.add),
-            new OperationComponent("Subtract", mathOperations.subtract),
-            new OperationComponent("Multiply", mathOperations.multiply),
-            new SingleOperationComponent("Sin", mathOperations.sin),
-            new SingleOperationComponent("Cos", mathOperations.cos),
+            new SplitComponent(),
+            new OperationComponent("Add", MathOperations.add),
+            new OperationComponent("Subtract", MathOperations.subtract),
+            new OperationComponent("Multiply", MathOperations.multiply),
+            new SingleOperationComponent("Sin", MathOperations.sin),
+            new SingleOperationComponent("Cos", MathOperations.cos),
+            new SingleOperationComponent("Normalize", Vector3Operations.normalize, {socket: vector3Socket}),
+            new SingleOperationComponent("Length", Vector3Operations.length, {inSocket: vector3Socket, outSocket: numberSocket}),
             new ConstantComponent("PI", numberSocket, Math.PI),
         ];
     }

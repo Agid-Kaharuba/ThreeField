@@ -1,18 +1,26 @@
-import {valueSocket} from "../sockets";
-import Rete, {Input, Output} from "rete";
+import { valueSocket } from "../sockets";
+import Rete from "rete";
+import CustomInput from "../customInput";
+import CustomOutput from "../customOutput";
 
 export default class SingleOperationComponent extends Rete.Component {
-    constructor(name, operation) {
+    constructor(name, operation, {inSocket, outSocket, socket} = {}) {
         super(name);
         this.operation = operation;
+        this.inSocket = inSocket || socket || valueSocket;
+        this.outSocket = outSocket || socket || valueSocket;
     }
 
     async builder(node) {
-        node.addInput(new Input("in", "In", valueSocket, false));
-        node.addOutput(new Output("out", "Out", valueSocket));
+        let input = new CustomInput("in", this.inSocket);
+
+        input.addAppropriateControl("in");
+
+        node.addInput(input)
+            .addOutput(new CustomOutput("out", this.outSocket));
     }
 
     worker(node, inputs, outputs, ...args) {
-        outputs["out"] = this.operation(inputs["in"][0]);
+        outputs["out"] = this.operation(inputs["in"][0] || node.data.in);
     }
 }

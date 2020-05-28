@@ -1,7 +1,9 @@
 import { numberSocket, vector3Socket } from "../sockets";
-import Rete, { Input } from "rete";
+import Rete from "rete";
 import NumberControl from "../controls/NumberControl";
 import { Vector3 } from "three";
+import CustomInput from "../customInput";
+import CustomOutput from "../customOutput";
 
 export default class Vector3Component extends Rete.Component {
     constructor() {
@@ -9,9 +11,9 @@ export default class Vector3Component extends Rete.Component {
     }
 
     async builder(node) {
-        let xInput = new Input("x", "X In", numberSocket, false);
-        let yInput = new Input("y", "Y In", numberSocket, false);
-        let zInput = new Input("z", "Z In", numberSocket, false);
+        let xInput = new CustomInput("x", numberSocket, { extra: "X" });
+        let yInput = new CustomInput("y", numberSocket, { extra: "Y" });
+        let zInput = new CustomInput("z", numberSocket, { extra: "Z" });
 
         xInput.addControl(new NumberControl("x", { label: "X" }));
         yInput.addControl(new NumberControl("y", { label: "Y" }));
@@ -20,7 +22,7 @@ export default class Vector3Component extends Rete.Component {
         node.addInput(xInput)
             .addInput(yInput)
             .addInput(zInput)
-            .addOutput(new Rete.Output("out", "Output", vector3Socket));
+            .addOutput(new CustomOutput("out", vector3Socket));
     }
 
     worker(node, inputs, outputs, ...args) {

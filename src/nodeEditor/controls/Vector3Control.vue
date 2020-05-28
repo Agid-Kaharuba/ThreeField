@@ -39,7 +39,6 @@
         methods: {
 
             change(event) {
-                console.log(this.value);
                 if (!this.rkey) return;
 
                 this.putData(this.rkey, this.value);

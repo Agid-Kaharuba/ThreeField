@@ -1,4 +1,5 @@
-import Rete, {Output} from "rete";
+import Rete from "rete";
+import CustomOutput from "../customOutput";
 
 
 export default class ConstantComponent extends Rete.Component {
@@ -9,7 +10,7 @@ export default class ConstantComponent extends Rete.Component {
     }
 
     async builder(node) {
-        node.addOutput(new Output("out", "Output", this.socket));
+        node.addOutput(new CustomOutput("out", this.socket));
     }
 
     worker(node, inputs, outputs, ...args) {

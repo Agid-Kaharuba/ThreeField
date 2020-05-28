@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 
-export const mathOperations = {
+export const MathOperations = {
     add(v1, v2) {
         if (typeof v1 === "number" && typeof v2 === "number") {
             return v1 + v2;

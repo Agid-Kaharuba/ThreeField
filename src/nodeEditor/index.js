@@ -65,7 +65,7 @@ const nodeEditor = {
         for (let x = 0; x < vectorfield.size.x; x++) for (let y = 0; y < vectorfield.size.y; y++) for (let z = 0; z < vectorfield.size.z; z++) {
             let pos = new Vector3(x, y, z);
             let result = await this.process(pos);
-            console.log("setting", pos, "with", result);
+            // console.log("setting", pos, "with", result);
             vectorfield.setAtPos(pos, result);
         }
         VFR.createArrows();
