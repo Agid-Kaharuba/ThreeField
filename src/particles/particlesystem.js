@@ -47,7 +47,7 @@ function moveVertices() {
 
 function initialise(scene)
 {
-  let numParticles = 10;
+  let numParticles = 1000;
   vertices = new Float32Array(numParticles * 3);
   velocity = new Float32Array(numParticles * 3);
   for (let i = 0; i < numParticles; i++) {
@@ -61,9 +61,10 @@ function initialise(scene)
 
 
   // Create particles {{{
+  //let texture = new THREE.TextureLoader().load('particle.png');
   geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-  let particleMaterial = new THREE.PointsMaterial({color: 0xff0000});
+  let particleMaterial = new THREE.PointsMaterial({color: 0xFFFFFF, size: 0.1});
 
   let points = new THREE.Points(geometry, particleMaterial);
   scene.add(points);

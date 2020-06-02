@@ -25,6 +25,7 @@ export function attachToCanvas() {
 
     // Orbit controls
     let controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(((VFR.vectorfield.size.x - 1)/2), ((VFR.vectorfield.size.y - 2)/2), ((VFR.vectorfield.size.z - 1)/2));
 
     function animate() {
         // Update controls.
