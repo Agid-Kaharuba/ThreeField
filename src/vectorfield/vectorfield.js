@@ -11,9 +11,9 @@ export default class Vectorfield {
             .fill(null)
             .map(e => new Vector3(0, 0, 0));
         this._centerPos = new Vector3(
-            this.size.x / 2,
-            this.size.y / 2,
-            this.size.z / 2
+            (this.size.x - 1) / 2,
+            (this.size.y - 1) / 2,
+            (this.size.z - 1) / 2
         );
     }
 

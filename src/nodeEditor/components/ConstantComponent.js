@@ -1,12 +1,13 @@
 import Rete from "rete";
 import CustomOutput from "../customOutput";
+import { valueSocket } from "../sockets";
 
 
 export default class ConstantComponent extends Rete.Component {
-    constructor(name, socket, constant) {
+    constructor(name, constant, socket) {
         super(name);
         this.constant = constant;
-        this.socket = socket;
+        this.socket = socket || valueSocket;
     }
 
     async builder(node) {
@@ -14,6 +15,10 @@ export default class ConstantComponent extends Rete.Component {
     }
 
     worker(node, inputs, outputs, ...args) {
-        outputs["out"] = this.constant;
+        if (typeof this.constant === "function") {
+            outputs["out"] = this.constant();
+        } else {
+            outputs["out"] = this.constant;
+        }
     }
 }

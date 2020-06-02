@@ -11,10 +11,11 @@ import SplitComponent from "./components/SplitComponent";
 import { Vector3Operations } from "./operations/vector3Operations";
 import Rete from "rete";
 import { ComponentCategory } from "./componentCategory";
+import VFR from "../vectorfield/VFR";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
-    positionComponent: new ConstantComponent("Position", vector3Socket, new Vector3()),
+    positionComponent: new ConstantComponent("Position", new Vector3(), vector3Socket),
     single: new ComponentCategory("Single"),
     common: new ComponentCategory("Common"),
     arithmetic: new ComponentCategory("Arithmetic"),
@@ -57,11 +58,12 @@ const componentRegister = {
         this.arithmetic.register(new OperationComponent("Multiply", MathOperations.multiply));
         this.arithmetic.register(new SingleOperationComponent("Sin", MathOperations.sin));
         this.arithmetic.register(new SingleOperationComponent("Cos", MathOperations.cos));
-        this.arithmetic.register(new ConstantComponent("PI", numberSocket, Math.PI));
+        this.arithmetic.register(new ConstantComponent("PI", Math.PI, numberSocket));
         this.arithmetic.register(new SingleOperationComponent("Negate", MathOperations.negate));
         this.arithmetic.register(new OperationComponent("Power", MathOperations.power, { socket: numberSocket }));
         this.arithmetic.register(new SingleOperationComponent("Square Root", MathOperations.sqrt, { socket: numberSocket }));
 
+        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos, vector3Socket));
         this.input.register(this.positionComponent);
     },
 
