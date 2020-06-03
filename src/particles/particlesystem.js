@@ -92,12 +92,12 @@ function initialise(scene)
     }
 
     // Create particles {{{
-    //let texture = new THREE.TextureLoader().load('particle.png');
+    let texture = new THREE.TextureLoader().load('/assets/particle1.png');
     geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.1});
+    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.3, alphaTest: 0.5, transparent: true});
+    particleMaterial.map = texture
     let points = new THREE.Points(geometry, particleMaterial);
-    //points.material.color.setHex(0xff0000);
 
     scene.add(points);
     // }}}
