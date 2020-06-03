@@ -15,7 +15,7 @@ export default class CustomInput extends Rete.Input {
         }
 
         if (this.socket === vector3Socket) {
-            this.addControl(new Vector3Control(key));
+            this.addControl(new Vector3Control(key, {initialValue}));
         }
     }
 }

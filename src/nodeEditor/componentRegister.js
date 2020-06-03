@@ -13,6 +13,7 @@ import Rete from "rete";
 import { ComponentCategory } from "./componentCategory";
 import VFR from "../vectorfield/VFR";
 import ExplodeComponent from "./components/ExplodeComponent";
+import RotateAroundComponent from "./components/RotateAroundComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -57,6 +58,7 @@ const componentRegister = {
             outSocket: numberSocket
         }));
         this.common.register(new ExplodeComponent());
+        this.common.register(new RotateAroundComponent());
 
         this.arithmetic.register(new OperationComponent("Add", MathOperations.add));
         this.arithmetic.register(new OperationComponent("Subtract", MathOperations.subtract));

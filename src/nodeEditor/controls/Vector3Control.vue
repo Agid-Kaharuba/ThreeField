@@ -14,7 +14,6 @@
 
 <script>
     import nodeEditor from "../index";
-    import { Vector3 } from "three";
 
     export default {
         name: "NumberControl",
@@ -23,17 +22,18 @@
             "rkey",
             "getData",
             "putData",
+            "initialValue",
         ],
 
         data() {
             return {
-                value: new Vector3(0, 0, 0)
+                value: this.initialValue
             }
         },
 
         mounted() {
             if (!this.rkey) return;
-            this.value = this.getData(this.rkey) || this.value;
+            this.putData(this.rkey, this.value);
         },
 
         methods: {
