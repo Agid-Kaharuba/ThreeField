@@ -35,17 +35,17 @@ function getForceBounded(i)
 {
   if(vertices[i] > VFR.vectorfield.size.x -1 || vertices[i] < 0)
   {
-    //vertices[i] = 3 + Math.random(); // move to centre
+    vertices[i] = Math.random() * (VFR.vectorfield.size.x -1);
     velocity[i] = vertices[i] < 0 ? 1 : -1;
   }
   if(vertices[i + 1] > VFR.vectorfield.size.y -1 || vertices[i + 1] < 0)
   {
-    //vertices[i + 1] = 3 + Math.random();
+    vertices[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
     velocity[i + 1] = vertices[i + 1] < 0 ? 1 : -1;
   }
   if(vertices[i + 2] > VFR.vectorfield.size.z -1 || vertices[i + 2] < 0)
   {
-    //vertices[i + 2] = 3 + Math.random();
+    vertices[i + 2] = Math.random() * (VFR.vectorfield.size.z -1);
     velocity[i + 2] = vertices[i + 2] < 0 ? 1 : -1;
   }
 }
@@ -54,7 +54,7 @@ function moveVertices() {
     let delta = clock.getDelta();
     for (let i = 0; i < vertices.length; i+=3)
     {
-      if(lifetime[i] >= 10)
+      if(lifetime[i] >= 5)
       {
         vertices[i] = Math.random() * (VFR.vectorfield.size.x -1);
         vertices[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
@@ -88,18 +88,17 @@ function initialise(scene)
         velocity[i] = 0;
         velocity[i + 1] = 0;
         velocity[i + 2] = 0;
-        lifetime[i] = Math.random() * 9;
+        lifetime[i] = Math.random() * 4;
     }
 
-
     // Create particles {{{
-    //let texture = new THREE.TextureLoader().load('particle.png');
+    THREE.RGBAformat
+    let texture = new THREE.TextureLoader().load('/assets/particle1.png');
     geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.1});
-
+    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.3, alphaTest: 0.5, transparent: true});
+    particleMaterial.map = texture
     let points = new THREE.Points(geometry, particleMaterial);
-    //points.material.color.setHex(0xff0000);
 
     scene.add(points);
     // }}}
