@@ -14,6 +14,7 @@
 
 <script>
     import nodeEditor from "../index";
+    import { Vector3 } from "three";
 
     export default {
         name: "NumberControl",
@@ -27,7 +28,7 @@
 
         data() {
             return {
-                value: this.initialValue
+                value: this.initialValue || new Vector3(0, 0, 0)
             }
         },
 
