@@ -14,12 +14,14 @@ import { ComponentCategory } from "./componentCategory";
 import VFR from "../vectorfield/VFR";
 import ExplodeComponent from "./components/ExplodeComponent";
 import RotateAroundComponent from "./components/RotateAroundComponent";
+import VectorLerpComponent from "./components/VectorLerpComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
     positionComponent: new ConstantComponent("Position", new Vector3(), vector3Socket),
     single: new ComponentCategory("Single"),
     common: new ComponentCategory("Common"),
+    vector: new ComponentCategory("Vector"),
     arithmetic: new ComponentCategory("Arithmetic"),
     input: new ComponentCategory("Input"),
 
@@ -38,6 +40,7 @@ const componentRegister = {
     getAllComponents() {
         return [...this.single.getAll(),
             ...this.common.getAll(),
+            ...this.vector.getAll(),
             ...this.arithmetic.getAll(),
             ...this.input.getAll()];
     },
@@ -51,14 +54,16 @@ const componentRegister = {
 
         this.common.register(new NumberComponent());
         this.common.register(new Vector3Component());
-        this.common.register(new SplitComponent());
-        this.common.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, { socket: vector3Socket }));
-        this.common.register(new SingleOperationComponent("Length", Vector3Operations.length, {
+        this.common.register(new ExplodeComponent());
+        this.common.register(new RotateAroundComponent());
+
+        this.vector.register(new SplitComponent());
+        this.vector.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, { socket: vector3Socket }));
+        this.vector.register(new SingleOperationComponent("Length", Vector3Operations.length, {
             inSocket: vector3Socket,
             outSocket: numberSocket
         }));
-        this.common.register(new ExplodeComponent());
-        this.common.register(new RotateAroundComponent());
+        this.vector.register(new VectorLerpComponent());
 
         this.arithmetic.register(new OperationComponent("Add", MathOperations.add));
         this.arithmetic.register(new OperationComponent("Subtract", MathOperations.subtract));
@@ -80,6 +85,7 @@ const componentRegister = {
      */
     getCategory(component) {
         return this.common.validate(component)
+            || this.vector.validate(component)
             || this.arithmetic.validate(component)
             || this.input.validate(component)
     }
