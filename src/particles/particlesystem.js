@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import VFR from "../vectorfield/VFR";
-//document.addEventListener( 'mousedown', onDocumentMouseDown, false );
+
 
 let geometry;
 let vertices;
@@ -19,7 +19,7 @@ function animate()
    geometry.dispose();
 }
 
-function onDocumentMouseDown() // click to reset particle
+function resetParticles() // click to reset particle
 {
   let numPart = numParticles;
   for (let i = 0; i < numPart; i+=3)
@@ -56,9 +56,9 @@ function moveVertices() {
     {
       if(lifetime[i] >= 10)
       {
-        vertices[i] = 3 + Math.random();
-        vertices[i + 1] = 3 + Math.random();
-        vertices[i + 2] = 3 + Math.random();
+        vertices[i] = Math.random() * (VFR.vectorfield.size.x -1);
+        vertices[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
+        vertices[i + 2] = Math.random() * (VFR.vectorfield.size.z -1);
         lifetime[i] = 0;
       }
         let forceVal = VFR.vectorfield.getForceAt(vertices[i],vertices[i+1],vertices[i+2]);
