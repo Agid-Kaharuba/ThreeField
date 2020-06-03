@@ -33,6 +33,7 @@ export function attachToCanvas() {
         // Render.
         VFR.animate();
         particlesystem.animate();
+
         renderer.render(scene, camera);
         requestAnimationFrame(animate)
     }
