@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
+import { Group } from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import VFR from "./vectorfield/VFR";
 import particlesystem from "./particles/particlesystem";
-import { Group } from "three";
 
 let canvas;
 let boundingRect;
@@ -19,7 +19,6 @@ export function attachToCanvas() {
     let visualizerGroup = new Group();
     VFR.initialise(visualizerGroup);
     particlesystem.initialise(visualizerGroup);
-    visualizerGroup.position.copy(VFR.vectorfield.centerPos.clone().negate());
     scene.add(visualizerGroup);
 
     // Setup camera.
@@ -36,7 +35,7 @@ export function attachToCanvas() {
 
     // Orbit controls
     let controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(((VFR.vectorfield.size.x - 1)/2), ((VFR.vectorfield.size.y - 2)/2), ((VFR.vectorfield.size.z - 1)/2));
+    controls.target.copy(VFR.vectorfield.centerPos);
 
     function animate() {
         // Update controls.

@@ -1,5 +1,4 @@
-import {Vector3} from "three";
-import VFR from "./VFR";
+import { Vector3 } from "three";
 
 export default class Vectorfield {
 
@@ -17,22 +16,37 @@ export default class Vectorfield {
         );
     }
 
+    /**
+     * @return {Vector3}
+     */
     get centerPos() {
         return this._centerPos;
     }
 
+    /**
+     * @return {number}
+     */
     get volumeSize() {
         return this._volumeSize;
     }
 
+    /**
+     * @return {Vector3}
+     */
     getAtIndex(index) {
         return this._values[index];
     }
 
+    /**
+     * @return {Vector3}
+     */
     getAt(x, y, z) {
         return this._values[x + this.size.y * (y + this.size.z * z)];
     }
 
+    /**
+     * @return {Vector3}
+     */
     getAtPos(vector) {
         return this.getAt(vector.x, vector.y, vector.z);
     }
