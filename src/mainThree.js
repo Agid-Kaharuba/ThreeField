@@ -36,6 +36,7 @@ export function attachToCanvas() {
 
     // Orbit controls
     let controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(((VFR.vectorfield.size.x - 1)/2), ((VFR.vectorfield.size.y - 2)/2), ((VFR.vectorfield.size.z - 1)/2));
 
     function animate() {
         // Update controls.
@@ -43,6 +44,7 @@ export function attachToCanvas() {
         // Render.
         VFR.animate();
         particlesystem.animate();
+
         renderer.render(scene, camera);
         requestAnimationFrame(animate)
     }

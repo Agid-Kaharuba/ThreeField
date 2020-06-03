@@ -1,10 +1,17 @@
 import * as THREE from "three";
 import VFR from "../vectorfield/VFR";
+//document.addEventListener( 'mousedown', onDocumentMouseDown, false );
 
 let geometry;
 let vertices;
 let velocity;
+let lifetime;
+let numParticles;
+let color = 0xFFFFFF;
 let clock = new THREE.Clock();
+
+//object.material.color.setHex(0xff0000);
+
 function animate()
 {
    moveVertices();
@@ -12,27 +19,48 @@ function animate()
    geometry.dispose();
 }
 
+function onDocumentMouseDown() // click to reset particle
+{
+  let numPart = numParticles;
+  for (let i = 0; i < numPart; i+=3)
+  {
+      vertices[i] = Math.random() * 5;
+      vertices[i + 1] = Math.random() * 5;
+      vertices[i + 2] = Math.random() * 5;
+    }
+}
+
+
 function getForceBounded(i)
 {
   if(vertices[i] > VFR.vectorfield.size.x -1 || vertices[i] < 0)
   {
+    //vertices[i] = 3 + Math.random(); // move to centre
     velocity[i] = vertices[i] < 0 ? 1 : -1;
   }
   if(vertices[i + 1] > VFR.vectorfield.size.y -1 || vertices[i + 1] < 0)
   {
+    //vertices[i + 1] = 3 + Math.random();
     velocity[i + 1] = vertices[i + 1] < 0 ? 1 : -1;
   }
   if(vertices[i + 2] > VFR.vectorfield.size.z -1 || vertices[i + 2] < 0)
   {
+    //vertices[i + 2] = 3 + Math.random();
     velocity[i + 2] = vertices[i + 2] < 0 ? 1 : -1;
   }
 }
 
 function moveVertices() {
     let delta = clock.getDelta();
-
     for (let i = 0; i < vertices.length; i+=3)
     {
+      if(lifetime[i] >= 10)
+      {
+        vertices[i] = 3 + Math.random();
+        vertices[i + 1] = 3 + Math.random();
+        vertices[i + 2] = 3 + Math.random();
+        lifetime[i] = 0;
+      }
         let forceVal = VFR.vectorfield.getForceAt(vertices[i],vertices[i+1],vertices[i+2]);
         velocity[i] = forceVal.x;
         velocity[i + 1] = forceVal.y;
@@ -41,33 +69,40 @@ function moveVertices() {
         vertices[i] += velocity[i] * delta;
         vertices[i + 1] += velocity[i + 1] * delta;
         vertices[i + 2] += velocity[i + 2] * delta;
+        lifetime[i] += delta;
     }
 
 }
 
 function initialise(scene)
 {
-  let numParticles = 2000;
-  vertices = new Float32Array(numParticles * 3);
-  velocity = new Float32Array(numParticles * 3);
-  for (let i = 0; i < numParticles; i++) {
-      vertices[i] = Math.random() * (VFR.vectorfield.size.x -1);
-      vertices[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
-      vertices[i + 2] = Math.random() * (VFR.vectorfield.size.z -1);
-      velocity[i] = 0;
-      velocity[i + 1] = 0;
-      velocity[i + 2] = 0;
-  }
+    numParticles = 1000;
+    lifetime = new Float32Array( numParticles );
+    vertices = new Float32Array(numParticles * 3);
+    velocity = new Float32Array(numParticles * 3);
+    for (let i = 0; i < numParticles; i++)
+    {
+        vertices[i] = Math.random() * (VFR.vectorfield.size.x -1);
+        vertices[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
+        vertices[i + 2] = Math.random() * (VFR.vectorfield.size.z -1);
+        velocity[i] = 0;
+        velocity[i + 1] = 0;
+        velocity[i + 2] = 0;
+        lifetime[i] = Math.random() * 9;
+    }
 
 
-  // Create particles {{{
-  geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-  let particleMaterial = new THREE.PointsMaterial({color: 0xff0000});
+    // Create particles {{{
+    //let texture = new THREE.TextureLoader().load('particle.png');
+    geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.1});
 
-  let points = new THREE.Points(geometry, particleMaterial);
-  scene.add(points);
-  // }}}
+    let points = new THREE.Points(geometry, particleMaterial);
+    //points.material.color.setHex(0xff0000);
+
+    scene.add(points);
+    // }}}
 
 }
 
