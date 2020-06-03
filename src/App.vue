@@ -2,20 +2,17 @@
     <div id="app">
         <TopBar/>
         <ThreeCanvas/>
-        <ColorPicker/>
     </div>
 </template>
 
 <script>
     import ThreeCanvas from "./components/ThreeCanvas";
     import TopBar from "./components/TopBar";
-    import ColorPicker from "./components/ColorPicker"
     export default {
         name: 'App',
         components: {
             ThreeCanvas,
             TopBar,
-            ColorPicker,
         }
     }
 </script>
