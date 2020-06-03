@@ -47,7 +47,7 @@ function moveVertices() {
 
 function initialise(scene)
 {
-  let numParticles = 200;
+  let numParticles = 2000;
   vertices = new Float32Array(numParticles * 3);
   velocity = new Float32Array(numParticles * 3);
   for (let i = 0; i < numParticles; i++) {

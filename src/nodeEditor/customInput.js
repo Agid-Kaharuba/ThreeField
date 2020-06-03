@@ -6,11 +6,12 @@ import Vector3Control from "./controls/Vector3Control";
 export default class CustomInput extends Rete.Input {
     constructor(key, socket, { multiConns, title, extra } = {}) {
         super(key, title || `${extra || ""} ${socket.name} In`, socket, multiConns || false);
+        this.extra = extra;
     }
 
-    addAppropriateControl(key) {
+    addAppropriateControl(key, {label, initialValue} = {}) {
         if (this.socket === valueSocket || this.socket === numberSocket) {
-            this.addControl(new NumberControl(key));
+            this.addControl(new NumberControl(key, {label: label || this.extra, initialValue}));
         }
 
         if (this.socket === vector3Socket) {

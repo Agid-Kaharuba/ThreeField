@@ -17,18 +17,19 @@
             "getData",
             "putData",
             "label",
-            "readonly"
+            "readonly",
+            "initialValue",
         ],
 
         data() {
             return {
-                value: 0,
+                value: this.initialValue || 0,
             }
         },
 
         mounted() {
             if (!this.rkey) return;
-            this.value = this.getData(this.rkey) || this.value;
+            this.putData(this.rkey, this.value);
         },
 
         methods: {

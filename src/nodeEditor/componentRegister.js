@@ -12,6 +12,7 @@ import { Vector3Operations } from "./operations/vector3Operations";
 import Rete from "rete";
 import { ComponentCategory } from "./componentCategory";
 import VFR from "../vectorfield/VFR";
+import ExplodeComponent from "./components/ExplodeComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -23,6 +24,10 @@ const componentRegister = {
 
     injectPosition(pos) {
         this.positionComponent.constant = pos;
+    },
+
+    getPosition() {
+        return this.positionComponent.constant;
     },
 
     getResult() {
@@ -51,6 +56,7 @@ const componentRegister = {
             inSocket: vector3Socket,
             outSocket: numberSocket
         }));
+        this.common.register(new ExplodeComponent());
 
         this.arithmetic.register(new OperationComponent("Add", MathOperations.add));
         this.arithmetic.register(new OperationComponent("Subtract", MathOperations.subtract));
