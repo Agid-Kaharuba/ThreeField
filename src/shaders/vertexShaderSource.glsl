@@ -1,15 +1,15 @@
 uniform float time;
-uniform vec3 vectorfield[32768];
+uniform vec3 vectorfield[256];
 uniform vec3 vectorfield_size;
 uniform float vectorfield_strength;
 
-#pragma loader: import {getForceAt, getAt, bilinearInterpolation, trilinearInterpolation} from './vectorfieldUtil.glsl'
+#pragma loader: import {getForceAt} from './vectorfieldUtil.glsl'
 
 void main()
 {
   gl_PointSize = 2.5;
 
-  vec3 force = getForceAt(position.x, position.y, position.z);
+  vec3 force = getForceAt(position);
   vec3 newPosition = vec3(
     position.x + force.x * time,
     position.y + force.y * time,
@@ -17,5 +17,5 @@ void main()
 
 
   vec4 modelViewPosition = modelViewMatrix * vec4(newPosition, 1.0);
-  gl_position = projectionMatrix * modelViewPosition;
+  gl_Position = projectionMatrix * modelViewPosition;
 }
