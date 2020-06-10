@@ -140,7 +140,7 @@ export default class Vectorfield {
      * @return {Vector3}
      */
     getForceAt(x, y, z) {
-        // For now, return no force when outside the vector field.
+        // As a safeguard, return no force when outside the vector field.
         if ((x < 0 || x > this.size.x - 1) || (y < 0 || y > this.size.y - 1) || (z < 0 || z > this.size.z - 1)) return new Vector3(0, 0, 0);
         let lowerX = Math.floor(x);
         let lowerY = Math.floor(y);
