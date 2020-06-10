@@ -16,6 +16,8 @@ import ExplodeComponent from "./components/ExplodeComponent";
 import RotateAroundComponent from "./components/RotateAroundComponent";
 import VectorLerpComponent from "./components/VectorLerpComponent";
 import RandomComponent from "./components/RandomComponent";
+import CircleComponent from "./components/CircleComponent";
+import ShaperComponent from "./components/ShaperComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -25,6 +27,7 @@ const componentRegister = {
     vector: new ComponentCategory("Vector"),
     arithmetic: new ComponentCategory("Arithmetic"),
     input: new ComponentCategory("Input"),
+    shape: new ComponentCategory("Shape"),
 
     injectPosition(pos) {
         this.positionComponent.constant = pos;
@@ -47,7 +50,8 @@ const componentRegister = {
             ...this.common.getAll(),
             ...this.vector.getAll(),
             ...this.arithmetic.getAll(),
-            ...this.input.getAll()];
+            ...this.input.getAll(),
+            ...this.shape.getAll()];
     },
 
     isSingledOut(component) {
@@ -85,6 +89,9 @@ const componentRegister = {
 
         this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos, vector3Socket));
         this.input.register(this.positionComponent);
+
+        this.shape.register(new ShaperComponent());
+        this.shape.register(new CircleComponent());
     },
 
     /**
@@ -95,6 +102,7 @@ const componentRegister = {
             || this.vector.validate(component)
             || this.arithmetic.validate(component)
             || this.input.validate(component)
+            || this.shape.validate(component)
     }
 };
 

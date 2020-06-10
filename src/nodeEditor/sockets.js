@@ -3,6 +3,7 @@ import { Vector3 } from "three";
 
 export const numberSocket = new Socket("Number");
 export const vector3Socket = new Socket("Vector3");
+export const shapeSocket = new Socket("shape");
 
 export const valueSocket = new Socket("Value");
 valueSocket.combineWith(numberSocket);
