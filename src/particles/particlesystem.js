@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import VFR from "../vectorfield/VFR";
-import vectorfield from "../vectorfield/vectorfield";
 import vertexShaderSource from '../shaders/vertexShaderSource.glsl'
 
 let geometry;
@@ -98,9 +97,9 @@ function initialise(scene)
     }
 
     let uniforms = {
-      vectorfield: {value: vectorfield.getVectorArray()},
+      vectorfield: {value: VFR.vectorfield.getVectorArray()},
       vectorfield_size: {type: 'vec3', value: VFR.vectorfield},
-      vectorfield_strength: {type: 'f', value: vectorfield.strength}
+      vectorfield_strength: {type: 'f', value: VFR.vectorfield.strength}
     };
     // Create particles {{{
     let texture = new THREE.TextureLoader().load('/assets/particle1.png');

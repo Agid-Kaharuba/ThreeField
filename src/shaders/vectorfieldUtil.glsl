@@ -1,4 +1,4 @@
-uniform vec3[32768] vectorfield;
+uniform vec3 vectorfield[32768];
 uniform vec3 vectorfield_size;
 uniform float vectorfield_strength;
 
