@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import VFR from "../vectorfield/VFR";
-
+import vectorfield from "../vectorfield/vectorfield";
+import vertexShaderSource from '../shaders/vertexShaderSource.glsl'
 
 let geometry;
 let vertices;
@@ -74,6 +75,11 @@ function moveVertices() {
 
 }
 
+function vertexShader()
+{
+  return vertexShaderSource
+}
+
 function initialise(scene)
 {
     numParticles = 1000;
@@ -91,12 +97,19 @@ function initialise(scene)
         lifetime[i] = Math.random() * 4;
     }
 
+    let uniforms = {
+      vectorfield: {value: vectorfield.getVectorArray()},
+      vectorfield_size: {type: 'vec3', value: VFR.vectorfield},
+      vectorfield_strength: {type: 'f', value: vectorfield.strength}
+    };
     // Create particles {{{
     let texture = new THREE.TextureLoader().load('/assets/particle1.png');
     geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.3, alphaTest: 0.5, transparent: true});
-    particleMaterial.map = texture
+    let particleMaterial = new THREE.ShaderMaterial({uniforms: uniforms,
+    vertexShader: vertexShader()
+  });
+    //particleMaterial.map = texture
     let points = new THREE.Points(geometry, particleMaterial);
 
     scene.add(points);
