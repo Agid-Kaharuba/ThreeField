@@ -9,17 +9,17 @@ vec3 getAt(int x, int y, int z) {
 
 vec3 getForceAt(vec3 pos) {
     // As a safeguard, return no force when outside the vector field.
-    if ((x < 0 || x > vectorfield_size.x - 1) || (y < 0 || y > vectorfield_size.y - 1) || (z < 0 || z > vectorfield_size.z - 1)) {
-        return vec3(0, 0, 0);
-    }
+    //if ((x < 0 || x > vectorfield_size.x - 1) || (y < 0 || y > vectorfield_size.y - 1) || (z < 0 || z > vectorfield_size.z - 1)) {
+        //return vec3(0, 0, 0);
 
-    int lowerX = int(floor(x));
-    int lowerY = int(floor(y));
-    int lowerZ = int(floor(z));
 
-    int higherX = int(ceil(x));
-    int higherY = int(ceil(y));
-    int higherZ = int(ceil(z));
+    int lowerX = int(floor(pos.x));
+    int lowerY = int(floor(pos.y));
+    int lowerZ = int(floor(pos.z));
+
+    int higherX = int(ceil(pos.x));
+    int higherY = int(ceil(pos.y));
+    int higherZ = int(ceil(pos.z));
 
     vec3 p000 = getAt(lowerX, lowerY, lowerZ);
     vec3 p100 = getAt(higherX, lowerY, lowerZ);

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import VFR from "../vectorfield/VFR";
 import vertexShaderSource from '../shaders/vertexShaderSource.glsl'
+import fragmentShaderSource from '../shaders/fragmentShaderSource.glsl'
 
 let geometry;
 let vertices;
@@ -74,10 +75,6 @@ function moveVertices() {
 
 }
 
-function vertexShader()
-{
-  return vertexShaderSource
-}
 
 function initialise(scene)
 {
@@ -96,6 +93,17 @@ function initialise(scene)
         lifetime[i] = Math.random() * 4;
     }
 
+    function updateUni()
+    {
+      if(VFR.vectorfield.dirty)
+      {
+        points.particleMaterial.uniforms.vectorfield.value = VFR.vectorfield.getFloatArray();
+        points.particleMaterial.uniforms.vectorfield_size.value = VFR.vectorfield;
+        points.particleMaterial.uniforms.vectorfield_strength.value = VFR.vectorfield.strength;
+        VFR.vectorfield.dirty = false;
+      }
+    }
+
     let uniforms = {
       vectorfield: {value: VFR.vectorfield.getVectorArray()},
       vectorfield_size: {type: 'vec3', value: VFR.vectorfield},
@@ -106,7 +114,8 @@ function initialise(scene)
     geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
     let particleMaterial = new THREE.ShaderMaterial({uniforms: uniforms,
-    vertexShader: vertexShader()
+    vertexShader: vertexShaderSource,
+    fragmentShader: fragmentShaderSource
   });
     //particleMaterial.map = texture
     let points = new THREE.Points(geometry, particleMaterial);
