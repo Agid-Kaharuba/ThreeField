@@ -44,11 +44,11 @@ export default class Vectorfield {
     }
 
     /**
-     * @return {Number[]}
+     * @return {Float32Array}
      */
     getFloatArray() {
         let resultIndex = 0;
-        let result = new Array(this._values.length * 3);
+        let result = new Float32Array(this._values.length * 3);
 
         for (let vector of this._values) {
             result[resultIndex++] = vector.x;

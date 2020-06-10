@@ -52,8 +52,6 @@ function writeBlob(vectorfield) {
 function writeBuffer(vectorfield) {
     let vectors = vectorfield.getFloatArray();
 
-    console.log(vectors);
-
     let data = ["V", "F", "_", "V",
         vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,
         ...vectors];
