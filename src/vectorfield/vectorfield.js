@@ -5,6 +5,7 @@ export default class Vectorfield {
     constructor(size) {
         this.size = size;
         this.strength = 1;
+        this.dirty = true;
         this._volumeSize = this.size.x * this.size.y * this.size.z;
         this._values = new Array(this.volumeSize)
             .fill(null)
@@ -19,7 +20,7 @@ export default class Vectorfield {
     /**
      * @param {Number[]} arr
      */
-    fillFrom1DArray(arr) {
+    fillFromFloatArray(arr) {
         let valuesIndex = 0;
 
         for (let i = 0; i < arr.length; i += 3) {
@@ -87,18 +88,22 @@ export default class Vectorfield {
     }
 
     setAtIndex(index, vector) {
+        this.dirty = true;
         this.getAtIndex(index).copy(vector);
     }
 
     setAt(x, y, z, vector) {
+        this.dirty = true;
         this.getAt(x, y, z).copy(vector);
     }
 
     setAtPos(pos, vector) {
+        this.dirty = true;
         this.getAtPos(pos).copy(vector);
     }
 
     setAll(vector) {
+        this.dirty = true;
         this.forAllVectors((vec) => {
             vec.copy(vector);
         });
@@ -120,6 +125,7 @@ export default class Vectorfield {
      * Useful for testing.
      */
     randomizeAll() {
+        this.dirty = true;
         this.forAllVectors((vec) => {
             vec.set((Math.random() * 2) - 1, (Math.random() * 2) - 1, (Math.random() * 2) - 1);
         });
