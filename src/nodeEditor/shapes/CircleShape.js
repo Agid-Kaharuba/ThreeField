@@ -17,6 +17,11 @@ export default class CircleShape extends BaseShape {
         return distance < this.radius;
     }
 
+
+    getClosestDistance(pos) {
+        return pos.clone().sub(this.center).length() - this.radius;
+    }
+
     getTowards(pos) {
         return this.center.clone().sub(pos);
     }

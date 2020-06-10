@@ -17,7 +17,7 @@ export default class RotateAroundComponent extends Rete.Component {
         let axis = new CustomInput("axis", vector3Socket, {extra: "Axis"});
         let strengthInput = new CustomInput("strength", numberSocket, {extra: "Strength"});
 
-        aroundPositionInput.addAppropriateControl("aroundPos", {initialValue: VFR.vectorfield.centerPos});
+        aroundPositionInput.addAppropriateControl("aroundPos", { initialValue: VFR.vectorfield.centerPos.clone() });
         axis.addAppropriateControl("axis", {initialValue: new Vector3(0, 1, 0)});
         strengthInput.addAppropriateControl("strength", {initialValue: this.initialValue});
 

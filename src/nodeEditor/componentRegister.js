@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "./sockets";
+import { numberSocket, shapeSocket, vector3Socket } from "./sockets";
 import OutputComponent from "./components/OutputComponent";
 import NumberComponent from "./components/NumberComponent";
 import Vector3Component from "./components/Vector3Component";
@@ -18,6 +18,7 @@ import VectorLerpComponent from "./components/VectorLerpComponent";
 import RandomComponent from "./components/RandomComponent";
 import CircleComponent from "./components/CircleComponent";
 import ShaperComponent from "./components/ShaperComponent";
+import { ShapeOperations } from "./operations/shapeOperations";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -87,11 +88,12 @@ const componentRegister = {
         this.arithmetic.register(new OperationComponent("Power", MathOperations.power, { socket: numberSocket }));
         this.arithmetic.register(new SingleOperationComponent("Square Root", MathOperations.sqrt, { socket: numberSocket }));
 
-        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos, vector3Socket));
+        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos.clone(), vector3Socket));
         this.input.register(this.positionComponent);
 
         this.shape.register(new ShaperComponent());
         this.shape.register(new CircleComponent());
+        this.shape.register(new OperationComponent("Combine Shape", ShapeOperations.combine, { socket: shapeSocket }));
     },
 
     /**

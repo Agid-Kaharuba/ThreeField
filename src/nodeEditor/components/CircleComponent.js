@@ -14,7 +14,7 @@ export default class MaskComponent extends Rete.Component {
         let centerInput = new CustomInput("center", vector3Socket, { extra: "Center" });
         let radiusInput = new CustomInput("radius", numberSocket, { extra: "Radius" });
 
-        centerInput.addAppropriateControl("center", { initialValue: VFR.vectorfield.centerPos });
+        centerInput.addAppropriateControl("center", { initialValue: VFR.vectorfield.centerPos.clone() });
         radiusInput.addAppropriateControl("radius", { initialValue: 1 });
 
         node.addOutput(new CustomOutput("out", shapeSocket))

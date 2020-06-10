@@ -12,6 +12,15 @@ export default class BaseShape {
     }
 
     /**
+     * Get how far away a position is from to closest point of the shape.
+     * @param {Vector3} pos
+     * @return {number}
+     */
+    getClosestDistance(pos) {
+        return Number.MAX_VALUE;
+    }
+
+    /**
      * Get a vector that is pointing towards the shape.
      * @param {Vector3} pos
      * @return {Vector3}
