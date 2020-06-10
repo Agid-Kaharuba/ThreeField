@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "../sockets";
+import { numberSocket, takeValue, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -21,7 +21,7 @@ export default class ExplodeComponent extends Rete.Component {
     }
 
     worker(node, inputs, outputs, ...args) {
-        let strength = inputs["strength"][0] !== undefined ? inputs["strength"][0] : node.data.strength;
+        let strength = inputs["strength"][0] !== undefined ? takeValue(inputs["strength"][0]) : node.data.strength;
 
         outputs["out"] = VFR.vectorfield.centerPos.clone()
             .sub(componentRegister.getPosition())

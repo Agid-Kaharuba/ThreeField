@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "../sockets";
+import { numberSocket, takeValue, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -24,9 +24,9 @@ export default class VectorLerpComponent extends Rete.Component {
     }
 
     worker(node, inputs, outputs, ...args) {
-        let v1 = inputs["input1"][0] || node.data.v1;
-        let v2 = inputs["input2"][0] || node.data.v2;
-        let alpha = inputs["alpha"][0] || node.data.alpha;
+        let v1 = takeValue(inputs["input1"][0] || node.data.v1);
+        let v2 = takeValue(inputs["input2"][0] || node.data.v2);
+        let alpha = takeValue(inputs["alpha"][0] || node.data.alpha);
 
         outputs["out"] = v1.clone().lerp(v2, alpha);
     }

@@ -1,9 +1,9 @@
-import {Engine, NodeEditor} from "rete";
+import { Engine, NodeEditor } from "rete";
 import ConnectionPlugin from "rete-connection-plugin";
 import VueRenderPlugin from "rete-vue-render-plugin";
 import ContextMenuPlugin from "rete-context-menu-plugin";
 import componentRegister from "./componentRegister";
-import {Vector3} from "three";
+import { Vector3 } from "three";
 import VFR from "../vectorfield/VFR";
 
 const nodeEditor = {
@@ -67,6 +67,7 @@ const nodeEditor = {
 
     async processVectorField() {
         let vectorfield = VFR.vectorfield;
+        componentRegister.generateConstants();
 
         for (let x = 0; x < vectorfield.size.x; x++) for (let y = 0; y < vectorfield.size.y; y++) for (let z = 0; z < vectorfield.size.z; z++) {
             let pos = new Vector3(x, y, z);

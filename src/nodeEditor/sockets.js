@@ -1,4 +1,4 @@
-import {Socket} from "rete";
+import { Socket } from "rete";
 import { Vector3 } from "three";
 
 export const numberSocket = new Socket("Number");
@@ -20,5 +20,17 @@ export function takeVector3(value) {
         return new Vector3(value, value, value);
     }
 
+    if (typeof value === "function") {
+        console.log(value());
+        return new Vector3(value(), value(), value());
+    }
+
     return new Vector3(0, 0, 0);
+}
+
+export function takeValue(value) {
+    if (typeof value === "function") {
+        return value();
+    }
+    return value;
 }

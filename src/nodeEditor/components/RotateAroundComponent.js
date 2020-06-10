@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "../sockets";
+import { numberSocket, takeValue, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -28,9 +28,9 @@ export default class RotateAroundComponent extends Rete.Component {
     }
 
     worker(node, inputs, outputs, ...args) {
-        let aroundPos = inputs["aroundPos"][0] || node.data.aroundPos;
-        let strength = inputs["strength"][0] !== undefined ? inputs["strength"][0] : node.data.strength;
-        let axis = inputs["axis"][0] || node.data.axis;
+        let aroundPos = takeValue(inputs["aroundPos"][0] || node.data.aroundPos);
+        let strength = inputs["strength"][0] !== undefined ? takeValue(inputs["strength"][0]) : node.data.strength;
+        let axis = takeValue(inputs["axis"][0] || node.data.axis);
         let relativeVector = aroundPos.clone().sub(componentRegister.getPosition());
 
         outputs["out"] = relativeVector.cross(axis.clone().normalize())

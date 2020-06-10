@@ -15,6 +15,7 @@ import VFR from "../vectorfield/VFR";
 import ExplodeComponent from "./components/ExplodeComponent";
 import RotateAroundComponent from "./components/RotateAroundComponent";
 import VectorLerpComponent from "./components/VectorLerpComponent";
+import RandomComponent from "./components/RandomComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -27,6 +28,10 @@ const componentRegister = {
 
     injectPosition(pos) {
         this.positionComponent.constant = pos;
+    },
+
+    generateConstants() {
+        this.randomConstant = Math.random();
     },
 
     getPosition() {
@@ -56,6 +61,8 @@ const componentRegister = {
         this.common.register(new Vector3Component());
         this.common.register(new ExplodeComponent());
         this.common.register(new RotateAroundComponent());
+        this.common.register(new RandomComponent("Random"));
+        this.common.register(new RandomComponent("Constant Random", { fixedValue: () => this.randomConstant }));
 
         this.vector.register(new SplitComponent());
         this.vector.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, { socket: vector3Socket }));

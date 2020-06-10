@@ -1,8 +1,7 @@
-import { numberSocket, valueSocket } from "../sockets";
-import Rete, { Output } from "rete";
+import { takeValue, valueSocket } from "../sockets";
+import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
-import NumberControl from "../controls/NumberControl";
 
 export default class OperationComponent extends Rete.Component {
     constructor(name, operation, {inSocket1, inSocket2, outSocket, socket} = {}) {
@@ -26,8 +25,8 @@ export default class OperationComponent extends Rete.Component {
     }
 
     worker(node, inputs, outputs, ...args) {
-        let v1 = inputs["input1"][0] || node.data.v1;
-        let v2 = inputs["input2"][0] || node.data.v2;
+        let v1 = takeValue(inputs["input1"][0] || node.data.v1);
+        let v2 = takeValue(inputs["input2"][0] || node.data.v2);
 
         outputs["out"] = this.operation(v1, v2);
     }
