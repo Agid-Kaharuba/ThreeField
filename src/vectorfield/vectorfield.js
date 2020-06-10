@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { DataTexture3D, Vector3 } from "three";
 
 export default class Vectorfield {
 
@@ -41,6 +41,13 @@ export default class Vectorfield {
      */
     get volumeSize() {
         return this._volumeSize;
+    }
+
+    /**
+     * @return {DataTexture3D}
+     */
+    getTexture() {
+        return new DataTexture3D(this.getFloatArray(), this.size.x, this.size.y, this.size.z);
     }
 
     /**

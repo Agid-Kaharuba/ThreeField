@@ -1,10 +1,11 @@
-uniform vec3 vectorfield[512];
+uniform sampler3D vectorfield;
 uniform vec3 vectorfield_size;
 uniform float vectorfield_strength;
 
 vec3 getAt(int x, int y, int z) {
     int index = int(x + int(vectorfield_size.y) * (y + int(vectorfield_size.z) * z));
-    return vectorfield[index];
+    vec3 pixel = texture(vectorfield, vec3(x, y, z)).xyz;
+    return pixel;
 }
 
 vec3 bilinearInterpolation(vec3 p00, vec3 p01, vec3 p10, vec3 p11) {

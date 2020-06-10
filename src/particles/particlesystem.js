@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import {getRenderer} from "../mainThree.js";
+import { getRenderer } from "../mainThree.js";
 import VFR from "../vectorfield/VFR";
 import vertexShaderSource from '../shaders/vertexShaderSource.glsl'
 import fragmentShaderSource from '../shaders/fragmentShaderSource.glsl'
 import fragmentShaderPosition from '../shaders/fragmentShaderPosition.glsl'
-import {GPUComputationRenderer} from 'three/examples/jsm/misc/GPUComputationRenderer'
+import { GPUComputationRenderer } from 'three/examples/jsm/misc/GPUComputationRenderer'
 
 let gpuCompute;
 let renderer;
@@ -145,10 +145,10 @@ function updateVF()
   if(VFR.vectorfield.dirty)
   {
     //console.log(points.particleMaterial);
-    points.material.uniforms.vectorfield.value = VFR.vectorfield.getVectorArray();
+    points.material.uniforms.vectorfield.value = VFR.vectorfield.getTexture();
     points.material.uniforms.vectorfield_size.value = VFR.vectorfield.size;
     points.material.uniforms.vectorfield_strength.value = VFR.vectorfield.strength;
-    positionUniforms["vectorfield"] = {value: VFR.vectorfield.getVectorArray()};
+    positionUniforms["vectorfield"] = {value: VFR.vectorfield.getTexture()};
     positionUniforms["vectorfield_size"] = {value: VFR.vectorfield.size};
     positionUniforms["vectorfield_strength"] = {value: VFR.vectorfield.strength};
     VFR.vectorfield.dirty = false;

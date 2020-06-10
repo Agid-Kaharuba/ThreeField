@@ -3,7 +3,7 @@
 </template>
 
 <script>
-    import {attachToCanvas} from "../mainThree";
+    import { attachToCanvas } from "../mainThree";
 
     export default {
         name: "ThreeCanvas",
@@ -15,5 +15,7 @@
 </script>
 
 <style scoped>
-
+    #canvas {
+        background-color: black;
+    }
 </style>

@@ -1,4 +1,4 @@
-uniform vec3 vectorfield[512];
+uniform sampler3D vectorfield;
 uniform vec3 vectorfield_size;
 uniform float vectorfield_strength;
 

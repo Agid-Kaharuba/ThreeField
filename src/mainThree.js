@@ -15,7 +15,9 @@ export function attachToCanvas() {
     boundingRect = canvas.getBoundingClientRect();
 
     // Create renderer.
-    renderer = new THREE.WebGLRenderer();
+    let canvasElement = document.createElement("canvas");
+    let context = canvasElement.getContext("webgl2");
+    renderer = new THREE.WebGLRenderer({ canvas: canvasElement, context: context });
     renderer.setSize(boundingRect.width, boundingRect.height);
 
     // Setup scene.
