@@ -17,6 +17,18 @@ export default class Vectorfield {
     }
 
     /**
+     * @param {Number[]} arr
+     */
+    fillFrom1DArray(arr) {
+        let valuesIndex = 0;
+
+        for (let i = 0; i < arr.length; i += 3) {
+            let vector = new Vector3(arr[i], arr[i + 1], arr[i + 2]);
+            this.setAtIndex(valuesIndex++, vector);
+        }
+    }
+
+    /**
      * @return {Vector3}
      */
     get centerPos() {
@@ -28,6 +40,29 @@ export default class Vectorfield {
      */
     get volumeSize() {
         return this._volumeSize;
+    }
+
+    /**
+     * @return {Number[]}
+     */
+    getFloatArray() {
+        let resultIndex = 0;
+        let result = new Array(this._values.length * 3);
+
+        for (let vector of this._values) {
+            result[resultIndex++] = vector.x;
+            result[resultIndex++] = vector.y;
+            result[resultIndex++] = vector.z;
+        }
+
+        return result;
+    }
+
+    /**
+     * @return {Vector3[]}
+     */
+    getVectorArray() {
+        return this._values;
     }
 
     /**

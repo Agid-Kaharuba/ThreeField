@@ -4,8 +4,10 @@
             'Save',
             'Load',
             null,
-            'Save Vector Field',
-            'Load Vector Field',]"
+            'Import FGA',
+            'Export FGA',
+            'Import VF',
+            'Export VF',]"
           @select-item="onFileMenuSelect"
         />
     </div>
@@ -16,6 +18,7 @@
     import FGAParser from "../vectorfield/FGAParser";
     import VFR from "../vectorfield/VFR";
     import FileIO from "../util/FileIO";
+    import VFParser from "../vectorfield/VFParser";
 
     export default {
         name: "TopBar",
@@ -25,11 +28,22 @@
 
         methods: {
             async onFileMenuSelect(item, index) {
-                if (index === 4) {
-                    let data = await FileIO.runFileUpload();
+                if (index === 3) {
+                    let data = await FileIO.runTextFileUpload();
                     VFR.vectorfield = FGAParser.readString(data);
                     VFR.createArrows();
                     console.log("Done loading fga!");
+                }
+
+                if (index === 6) {
+                    let blob = VFParser.writeBlob(VFR.vectorfield);
+                    FileIO.runFileDownload(blob, "vectorfield");
+                }
+
+                if (index === 5) {
+                    let blob = await FileIO.runFileUpload();
+                    VFR.vectorfield = await VFParser.readBlob(blob);
+                    VFR.createArrows();
                 }
             }
         }
