@@ -12,21 +12,39 @@ export default class ExplodeComponent extends Rete.Component {
     }
 
     async builder(node) {
-        let strengthInput = new CustomInput("strength", numberSocket, {extra: "Strength"});
+        let strengthInput = new CustomInput("strength", numberSocket, { extra: "Strength" });
+        let distancing = new CustomInput("distancing", numberSocket, { extra: "Distancing"});
 
-        strengthInput.addAppropriateControl("strength", {initialValue: this.initialValue});
+        strengthInput.addAppropriateControl("strength", { initialValue: this.initialValue });
+        distancing.addAppropriateControl("distancing", { initialValue: 0 });
 
         node.addOutput(new CustomOutput("out", vector3Socket))
-            .addInput(strengthInput);
+            .addInput(strengthInput)
+            .addInput(distancing);
     }
 
     worker(node, inputs, outputs, ...args) {
         let strength = inputs["strength"][0] !== undefined ? takeValue(inputs["strength"][0]) : node.data.strength;
+        let distancing = inputs["distancing"][0] !== undefined
+            ? takeValue(inputs["distancing"][0])
+            : node.data.distancing;
 
-        outputs["out"] = VFR.vectorfield.centerPos.clone()
-            .sub(componentRegister.getPosition())
+        let vector = VFR.vectorfield.centerPos.clone()
+            .sub(componentRegister.getPosition());
+        let multiplier;
+
+        if (distancing > 0) {
+            multiplier = Math.pow(vector.length(), distancing);
+        } else if (distancing < 0) {
+            multiplier = 1 / Math.pow(vector.length(), Math.abs(distancing));
+        } else {
+            multiplier = 1;
+        }
+
+        outputs["out"] = vector
             .normalize()
             .negate()
+            .multiplyScalar(multiplier)
             .multiplyScalar(strength);
     }
 }
