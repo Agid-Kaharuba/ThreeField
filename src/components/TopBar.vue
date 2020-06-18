@@ -32,12 +32,16 @@
                     let data = await FileIO.runTextFileUpload();
                     VFR.vectorfield = FGAParser.readString(data);
                     VFR.createArrows();
-                    console.log("Done loading fga!");
+                }
+
+                if (index === 4) {
+                    let blob = FGAParser.writeBlob(VFR.vectorfield);
+                    FileIO.runFileDownload(blob, "vectorfield.fga");
                 }
 
                 if (index === 6) {
                     let blob = VFParser.writeBlob(VFR.vectorfield);
-                    FileIO.runFileDownload(blob, "vectorfield");
+                    FileIO.runFileDownload(blob, "vectorfield.vf");
                 }
 
                 if (index === 5) {

@@ -67,9 +67,8 @@ const FGAParser = {
         let vectors = vectorfield.getFloatArray();
         let data = [
             vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,
-            -1, 1,
-            -1, 1,
-            -1, 1,
+            -1, -1, -1,
+            1, 1, 1,
             ...vectors
         ];
         return Buffer.from(data.join(","));
