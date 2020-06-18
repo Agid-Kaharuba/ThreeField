@@ -1,67 +1,79 @@
 import Vectorfield from "./vectorfield";
-import {Vector3} from "three";
+import { Vector3 } from "three";
 
-export default class FGAParser {
+const FGAParser = {
 
-    static readString(data) {
-        let dataset = data.split(",");
+    /**
+     * @param {String} data
+     * @return {Vectorfield}
+     */
+    readString(data) {
+        let dataset = data
+            .replace(" ", "")
+            .trim()
+            .slice(0, -1) // Remember to remove the last comma
+            .split(",");
+
         let resolutionX = parseInt(dataset[0]);
         let resolutionY = parseInt(dataset[1]);
         let resolutionZ = parseInt(dataset[2]);
 
-        let volume = new Vector3(resolutionX, resolutionY, resolutionZ);
-        console.log("Got volume", volume);
+        let size = new Vector3(resolutionX, resolutionY, resolutionZ);
+        let vectorfield = new Vectorfield(size);
 
-        // Assume x, y, z resolution is all the same for now.
-        let vectorfield = new Vectorfield(volume);
+        let minX = parseFloat(dataset[3]);
+        let maxX = parseFloat(dataset[6]);
+        let xRangeScale = 2 / (maxX - minX);
 
-        let minX = dataset[3];
-        let maxX = dataset[6];
+        let minY = parseFloat(dataset[4]);
+        let maxY = parseFloat(dataset[7]);
+        let yRangeScale = 2 / (maxY - minY);
 
-        let minY = dataset[4];
-        let maxY = dataset[7];
+        let minZ = parseFloat(dataset[5]);
+        let maxZ = parseFloat(dataset[8]);
+        let zRangeScale = 2 / (maxZ - minZ);
 
-        let minZ = dataset[5];
-        let maxZ = dataset[8];
+        let vectors = dataset.slice(9)
+            .map(v => parseFloat(v))
+            .map((v, i) => {
+                //Convert ranges using the formula (value - oldMin) * (newRange / oldRange) + newMin
+                if (i % 3 === 0) {
+                    // Currently at x
+                    return (v - minX) * xRangeScale - 1;
+                } else if (i % 3 === 1) {
+                    // Currently at y
+                    return (v - minY) * yRangeScale - 1;
+                } else {
+                    // Currently at z
+                    return (v - minX) * zRangeScale - 1;
+                }
+            });
 
-        let x = 0;
-        let y = 0;
-        let z = 0;
-        let j = 0;
-
-        for (let i = 0; i < vectorfield.volumeSize; i++) {
-            let directionX = parseFloat(dataset[i + 9]);
-            let directionY = parseFloat(dataset[(i * 2) + 9]);
-            let directionZ = parseFloat(dataset[(i * 3) + 9]);
-
-            // let x = i % resolutionX;
-            // let y = (i / resolutionX) % resolutionY;
-            // let z = i / (resolutionX * resolutionY);
-            let pos = new Vector3(x, y, z);
-
-            let vector = new Vector3(directionX, directionY, directionZ).normalize();
-
-            // console.log(j++, i," pos(",pos,") to vector", vector, rawvector);
-            vectorfield.setAtPos(pos, vector);
-
-            x += 1;
-
-            if (x >= resolutionX) {
-                x = 0;
-                y += 1;
-            }
-
-            if (y >= resolutionY) {
-                y = 0;
-                z += 1;
-            }
-        }
-
-        // console.log("got vectorfield", vectorfield);
+        vectorfield.fillFrom1DArray(vectors);
         return vectorfield;
-    }
+    },
 
-    static writeBlob(data) {
+    /**
+     * @param {Vectorfield} vectorfield
+     */
+    writeBlob(vectorfield) {
+        return new Blob([this.writeBuffer(vectorfield)]);
+    },
 
-    }
-}
+    /**
+     * @param {Vectorfield} vectorfield
+     */
+    writeBuffer(vectorfield) {
+        let vectors = vectorfield.getFloatArray();
+        let data = [
+            vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,
+            -1, 1,
+            -1, 1,
+            -1, 1,
+            ...vectors
+        ];
+        return Buffer.from(data.join(","));
+    },
+};
+
+export default FGAParser;
