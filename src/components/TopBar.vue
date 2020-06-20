@@ -19,6 +19,7 @@
     import VFR from "../vectorfield/VFR";
     import FileIO from "../util/FileIO";
     import VFParser from "../vectorfield/VFParser";
+    import nodeEditor from "../nodeEditor";
 
     export default {
         name: "TopBar",
@@ -28,6 +29,18 @@
 
         methods: {
             async onFileMenuSelect(item, index) {
+                if (index === 0) {
+                    let data = nodeEditor.saveData();
+                    let blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+                    FileIO.runFileDownload(blob, "editor.json");
+                }
+
+                if (index === 1) {
+                    let textData = await FileIO.runTextFileUpload();
+                    let data = JSON.parse(textData);
+                    await nodeEditor.loadData(data);
+                }
+
                 if (index === 3) {
                     let data = await FileIO.runTextFileUpload();
                     VFR.vectorfield = FGAParser.readString(data);

@@ -34,6 +34,11 @@
 
         mounted() {
             if (!this.rkey) return;
+            let savedData = this.getData(this.rkey);
+
+            if (savedData) {
+                this.value = new Vector3(savedData.x, savedData.y, savedData.z);
+            }
             this.putData(this.rkey, this.value);
         },
 

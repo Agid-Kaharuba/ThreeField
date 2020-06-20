@@ -29,7 +29,13 @@
 
         mounted() {
             if (!this.rkey) return;
-            this.putData(this.rkey, this.value);
+            let savedData = this.getData(this.rkey);
+
+            if (savedData) {
+                this.value = savedData;
+            } else {
+                this.putData(this.rkey, this.value);
+            }
         },
 
         methods: {

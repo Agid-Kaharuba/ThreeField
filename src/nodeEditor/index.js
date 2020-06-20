@@ -72,11 +72,27 @@ const nodeEditor = {
         for (let x = 0; x < vectorfield.size.x; x++) for (let y = 0; y < vectorfield.size.y; y++) for (let z = 0; z < vectorfield.size.z; z++) {
             let pos = new Vector3(x, y, z);
             let result = await this.process(pos.clone());
-            // console.log("setting", pos, "with", result);
             vectorfield.setAtPos(pos, result);
         }
         VFR.createArrows();
-    }
+    },
+
+    /**
+     * Load JSON data representing the node editor.
+     * @param {Object} data
+     * @return {Promise<void>}
+     */
+    async loadData(data) {
+        await this.editor.fromJSON(data);
+    },
+
+    /**
+     * Save the current node editor in a JSON string format.
+     * @return {Object} Saved data
+     */
+    saveData() {
+        return this.editor.toJSON();
+    },
 };
 
 export default nodeEditor;
