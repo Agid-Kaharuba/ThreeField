@@ -26,6 +26,13 @@ export default class Vectorfield {
     }
 
     /**
+     * @return {Vectorfield}
+     */
+    clone() {
+        return new Vectorfield(this.resolution);
+    }
+
+    /**
      * @param {Number[]} arr
      */
     fillFrom1DArray(arr) {

@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import VectorFieldArrows from "./vectorFieldArrows";
 
 const VFR = {createArrows, initialise, animate};
-VFR.vectorfield = new Vectorfield(new Vector3(16, 16, 16));
+VFR.vectorfield = new Vectorfield(new Vector3(8, 8, 8));
 VFR.spacing = 1;
 VFR.arrowSize = 2.5;
 

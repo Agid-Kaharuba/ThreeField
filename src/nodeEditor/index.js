@@ -13,6 +13,7 @@ const nodeEditor = {
         const container = document.querySelector("#rete");
         this.editor = new NodeEditor(id, container);
         this.engine = new Engine(id);
+        this.processSpeed = 2000;
 
         this.editor.use(ConnectionPlugin);
         this.editor.use(VueRenderPlugin);
@@ -38,13 +39,13 @@ const nodeEditor = {
            return !node || !componentRegister.isSingledOut(this.editor.getComponent(node.name))
         });
 
-        this.editor.on("process nodecreated noderemoved connectioncreated connectionremoved", async () => {
-            await this.engine.abort();
-            await this.engine.process(this.editor.toJSON());
-        });
-
         this.engine.on("error", ({message, data}) => {
             console.log("Rete engine error ", message, "with data", data);
+        });
+
+        this.editor.on("process connectioncreated connectionremoved", async () => {
+            await this.abortVectorfieldProcess();
+            await this.processVectorField();
         });
 
         (async () => {
@@ -57,24 +58,52 @@ const nodeEditor = {
         })();
     },
 
-    async process(pos) {
-        pos = pos || new Vector3(0, 0, 0);
-        componentRegister.injectPosition(pos);
-        await this.engine.abort();
-        await this.engine.process(this.editor.toJSON());
-        return componentRegister.getResult();
-    },
-
-    async processVectorField() {
-        let vectorfield = VFR.vectorfield;
-        componentRegister.generateConstants();
+    async processVectorField(speed) {
+        this.shouldProcessVectorfield = true;
+        this.isProcessingVectorfield = true;
+        let vectorfield = VFR.vectorfield.clone();
+        let pos = new Vector3();
+        let editorData = this.editor.toJSON();
+        let i = 0;
+        let finalSpeed = speed || this.processSpeed / ((vectorfield.totalResolution / 1000) ** 2);
 
         for (let x = 0; x < vectorfield.resolution.x; x++) for (let y = 0; y < vectorfield.resolution.y; y++) for (let z = 0; z < vectorfield.resolution.z; z++) {
-            let pos = new Vector3(x, y, z);
-            let result = await this.process(pos.clone());
+            pos.set(x, y, z);
+            componentRegister.injectPosition(pos);
+            await this.engine.abort();
+            await this.engine.process(editorData);
+            let result = componentRegister.getResult();
             vectorfield.setAtPos(pos, result);
+
+            // Make sure to add a delay after every vector set so it runs asynchronously and we don't freeze the screen,
+            if (i++ >= finalSpeed) {
+                i = 0;
+                await new Promise(res => setTimeout(res, 40));
+
+                if (!this.shouldProcessVectorfield) {
+                    this.isProcessingVectorfield = false;
+                    return;
+                }
+            }
         }
+        VFR.vectorfield = vectorfield;
         VFR.createArrows();
+        this.shouldProcessVectorfield = false;
+        this.isProcessingVectorfield = false;
+    },
+
+    async abortVectorfieldProcess() {
+        this.shouldProcessVectorfield = false;
+
+        while (this.isProcessingVectorfield) {
+            await new Promise(res => setTimeout(res));
+        }
+    },
+
+    async generateVectorfield() {
+        componentRegister.generateConstants();
+        await this.abortVectorfieldProcess();
+        await this.processVectorField(2000);
     },
 
     /**

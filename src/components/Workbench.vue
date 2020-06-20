@@ -38,7 +38,7 @@
             },
 
             async onProcessClicked() {
-                await nodeEditor.processVectorField();
+                await nodeEditor.generateVectorfield();
             }
         }
     }
