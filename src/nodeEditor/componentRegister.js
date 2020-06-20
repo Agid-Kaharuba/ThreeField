@@ -18,8 +18,8 @@ import VectorLerpComponent from "./components/VectorLerpComponent";
 import RandomComponent from "./components/RandomComponent";
 import SphereComponent from "./components/SphereComponent";
 import ShaperComponent from "./components/ShaperComponent";
-import { ShapeOperations } from "./operations/shapeOperations";
 import CubeComponent from "./components/CubeComponent";
+import CombinedShape from "./shapes/CombinedShape";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -95,7 +95,15 @@ const componentRegister = {
         this.shape.register(new ShaperComponent());
         this.shape.register(new SphereComponent());
         this.shape.register(new CubeComponent());
-        this.shape.register(new OperationComponent("Combine Shape", ShapeOperations.combine, { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Combine",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.combined),
+            { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Union",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.union),
+            { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Difference",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.difference),
+            { socket: shapeSocket }));
     },
 
     /**

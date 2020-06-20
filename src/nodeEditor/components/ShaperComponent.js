@@ -1,4 +1,4 @@
-import { shapeSocket, takeValue, vector3Socket } from "../sockets";
+import { shapeSocket, takeValue, takeVector3, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -35,10 +35,10 @@ export default class ShaperComponent extends Rete.Component {
         // let strength = inputs["strength"][0] ? takeValue(inputs["strength"][0]) : node.data.strength;
 
         let insideVector = inputs["inside"][0]
-            ? takeValue(inputs["inside"][0])
+            ? takeVector3(inputs["inside"][0])
             : shape.getAway(position).normalize();
         let outsideVector = inputs["outside"][0]
-            ? takeValue(inputs["outside"][0])
+            ? takeVector3(inputs["outside"][0])
             : shape.getTowards(position).normalize();
 
         outputs["out"] = shape.isInBounds(position) ? insideVector : outsideVector;
