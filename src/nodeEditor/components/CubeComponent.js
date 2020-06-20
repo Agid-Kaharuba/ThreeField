@@ -1,31 +1,32 @@
-import { numberSocket, shapeSocket, takeValue, takeVector3, vector3Socket } from "../sockets";
+import { shapeSocket, takeVector3, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
 import VFR from "../../vectorfield/VFR";
-import CircleShape from "../shapes/CircleShape";
+import CubeShape from "../shapes/CubeShape";
+import { Vector3 } from "three";
 
-export default class MaskComponent extends Rete.Component {
+export default class SphereComponent extends Rete.Component {
     constructor() {
-        super("Circle");
+        super("Cube");
     }
 
     async builder(node) {
         let centerInput = new CustomInput("center", vector3Socket, { extra: "Center" });
-        let radiusInput = new CustomInput("radius", numberSocket, { extra: "Radius" });
+        let sizeInput = new CustomInput("size", vector3Socket, { extra: "Size" });
 
         centerInput.addAppropriateControl("center", { initialValue: VFR.vectorfield.centerPos.clone() });
-        radiusInput.addAppropriateControl("radius", { initialValue: 1 });
+        sizeInput.addAppropriateControl("size", { initialValue: new Vector3(1, 1, 1) });
 
         node.addOutput(new CustomOutput("out", shapeSocket))
             .addInput(centerInput)
-            .addInput(radiusInput)
+            .addInput(sizeInput)
     }
 
     worker(node, inputs, outputs, ...args) {
         let center = takeVector3(inputs["center"][0] || node.data.center);
-        let radius = inputs["radius"][0] !== undefined ? takeValue(inputs["radius"][0]) : node.data.radius;
+        let size = takeVector3(inputs["size"][0] || node.data.size);
 
-        outputs["out"] = new CircleShape(center, radius);
+        outputs["out"] = new CubeShape(center, size);
     }
 }

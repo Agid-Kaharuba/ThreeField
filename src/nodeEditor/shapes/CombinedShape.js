@@ -11,15 +11,14 @@ export default class CombinedShape extends BaseShape {
         this.shape2 = shape2;
     }
 
-
     isInBounds(pos) {
         return this.shape1.isInBounds(pos) || this.shape2.isInBounds(pos);
     }
 
-    getTowards(pos) {
-        let dist1 = this.shape1.getClosestDistance(pos);
-        let dist2 = this.shape2.getClosestDistance(pos);
+    getClosestPoint(pos) {
+        let p1 = this.shape1.getClosestPoint(pos);
+        let p2 = this.shape2.getClosestPoint(pos);
 
-        return dist1 <= dist2 ? this.shape1.getTowards(pos) : this.shape2.getTowards(pos);
+        return pos.distanceTo(p1) <= pos.distanceTo(p2) ? p1 : p2;
     }
 }

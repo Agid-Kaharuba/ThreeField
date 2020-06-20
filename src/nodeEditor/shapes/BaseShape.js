@@ -12,12 +12,20 @@ export default class BaseShape {
     }
 
     /**
+     * Get the closest point on the shape to a position.
+     * @param {Vector3} pos
+     */
+    getClosestPoint(pos) {
+        return new Vector3();
+    }
+
+    /**
      * Get how far away a position is from to closest point of the shape.
      * @param {Vector3} pos
      * @return {number}
      */
     getClosestDistance(pos) {
-        return Number.MAX_VALUE;
+        return this.getClosestPoint(pos).sub(pos).length();
     }
 
     /**
@@ -26,7 +34,11 @@ export default class BaseShape {
      * @return {Vector3}
      */
     getTowards(pos) {
-        return new Vector3(0, 0, 0);
+        let closestPoint = this.getClosestPoint(pos);
+
+        return this.isInBounds(pos)
+            ? pos.clone().sub(closestPoint).normalize()
+            : closestPoint.sub(pos).normalize();
     }
 
     /**

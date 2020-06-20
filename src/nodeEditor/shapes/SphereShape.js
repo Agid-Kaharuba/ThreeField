@@ -1,7 +1,7 @@
 import BaseShape from "./BaseShape";
 import { Vector3 } from "three";
 
-export default class CircleShape extends BaseShape {
+export default class SphereShape extends BaseShape {
     /**
      * @param {Vector3} center
      * @param {Number} radius
@@ -17,12 +17,11 @@ export default class CircleShape extends BaseShape {
         return distance < this.radius;
     }
 
-
-    getClosestDistance(pos) {
-        return pos.clone().sub(this.center).length() - this.radius;
-    }
-
-    getTowards(pos) {
-        return this.center.clone().sub(pos);
+    getClosestPoint(pos) {
+        return pos.clone()
+            .sub(this.center)
+            .normalize()
+            .multiplyScalar(this.radius)
+            .add(this.center);
     }
 }

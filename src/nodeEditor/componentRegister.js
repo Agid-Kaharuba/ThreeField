@@ -16,9 +16,10 @@ import ExplodeComponent from "./components/ExplodeComponent";
 import RotateAroundComponent from "./components/RotateAroundComponent";
 import VectorLerpComponent from "./components/VectorLerpComponent";
 import RandomComponent from "./components/RandomComponent";
-import CircleComponent from "./components/CircleComponent";
+import SphereComponent from "./components/SphereComponent";
 import ShaperComponent from "./components/ShaperComponent";
 import { ShapeOperations } from "./operations/shapeOperations";
+import CubeComponent from "./components/CubeComponent";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -92,7 +93,8 @@ const componentRegister = {
         this.input.register(this.positionComponent);
 
         this.shape.register(new ShaperComponent());
-        this.shape.register(new CircleComponent());
+        this.shape.register(new SphereComponent());
+        this.shape.register(new CubeComponent());
         this.shape.register(new OperationComponent("Combine Shape", ShapeOperations.combine, { socket: shapeSocket }));
     },
 
