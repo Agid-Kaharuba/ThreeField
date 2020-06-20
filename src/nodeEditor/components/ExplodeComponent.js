@@ -23,13 +23,13 @@ export default class ExplodeComponent extends Rete.Component {
             .addInput(distancing);
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         let strength = inputs["strength"][0] !== undefined ? takeValue(inputs["strength"][0]) : node.data.strength;
         let distancing = inputs["distancing"][0] !== undefined
             ? takeValue(inputs["distancing"][0])
             : node.data.distancing;
 
-        let vector = VFR.vectorfield.centerPos.clone()
+        let vector = VFR.vectorfield.centerRealPos.clone()
             .sub(componentRegister.getPosition());
         let multiplier;
 

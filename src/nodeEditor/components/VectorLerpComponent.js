@@ -23,7 +23,7 @@ export default class VectorLerpComponent extends Rete.Component {
             .addOutput(new CustomOutput("out", vector3Socket));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         let v1 = takeValue(inputs["input1"][0] || node.data.v1);
         let v2 = takeValue(inputs["input2"][0] || node.data.v2);
         let alpha = takeValue(inputs["alpha"][0] || node.data.alpha);

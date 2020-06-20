@@ -26,7 +26,7 @@ export default class ShaperComponent extends Rete.Component {
             .addInput(outsideInput);
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         /**
          * @type {BaseShape}
          */

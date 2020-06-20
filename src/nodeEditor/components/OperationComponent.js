@@ -24,7 +24,7 @@ export default class OperationComponent extends Rete.Component {
             .addOutput(new CustomOutput("out", this.outSocket));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         let v1 = takeValue(inputs["input1"][0] || node.data.v1);
         let v2 = takeValue(inputs["input2"][0] || node.data.v2);
 

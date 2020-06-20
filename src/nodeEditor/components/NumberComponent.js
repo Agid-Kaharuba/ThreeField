@@ -18,7 +18,7 @@ export default class NumberComponent extends Rete.Component {
             .addOutput(new CustomOutput("out", numberSocket));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         outputs["out"] = node.data.num;
     }
 }

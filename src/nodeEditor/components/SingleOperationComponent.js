@@ -20,7 +20,7 @@ export default class SingleOperationComponent extends Rete.Component {
             .addOutput(new CustomOutput("out", this.outSocket));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         outputs["out"] = this.operation(takeValue(inputs["in"][0] || node.data.in));
     }
 }

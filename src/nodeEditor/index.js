@@ -69,7 +69,7 @@ const nodeEditor = {
         let vectorfield = VFR.vectorfield;
         componentRegister.generateConstants();
 
-        for (let x = 0; x < vectorfield.size.x; x++) for (let y = 0; y < vectorfield.size.y; y++) for (let z = 0; z < vectorfield.size.z; z++) {
+        for (let x = 0; x < vectorfield.resolution.x; x++) for (let y = 0; y < vectorfield.resolution.y; y++) for (let z = 0; z < vectorfield.resolution.z; z++) {
             let pos = new Vector3(x, y, z);
             let result = await this.process(pos.clone());
             vectorfield.setAtPos(pos, result);

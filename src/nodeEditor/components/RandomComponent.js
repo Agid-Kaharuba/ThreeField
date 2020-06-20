@@ -21,7 +21,7 @@ export default class RandomComponent extends Rete.Component {
             .addInput(maxInput);
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         let min = takeValue(inputs["min"][0] || node.data.min);
         let max = takeValue(inputs["max"][0] || node.data.max);
 

@@ -14,7 +14,6 @@ export default class SphereComponent extends Rete.Component {
         let centerInput = new CustomInput("center", vector3Socket, { extra: "Center" });
         let radiusInput = new CustomInput("radius", numberSocket, { extra: "Radius" });
 
-        centerInput.addAppropriateControl("center", { initialValue: VFR.vectorfield.centerPos.clone() });
         radiusInput.addAppropriateControl("radius", { initialValue: 1 });
 
         node.addOutput(new CustomOutput("out", shapeSocket))
@@ -22,8 +21,10 @@ export default class SphereComponent extends Rete.Component {
             .addInput(radiusInput)
     }
 
-    worker(node, inputs, outputs, ...args) {
-        let center = takeVector3(inputs["center"][0] || node.data.center);
+    async worker(node, inputs, outputs, ...args) {
+        let center = inputs["center"][0]
+            ? VFR.vectorfield.toRealPos(takeVector3(inputs["center"][0]))
+            : VFR.vectorfield.centerRealPos.clone();
         let radius = inputs["radius"][0] !== undefined ? takeValue(inputs["radius"][0]) : node.data.radius;
 
         outputs["out"] = new SphereShape(center, radius);

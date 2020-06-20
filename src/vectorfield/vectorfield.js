@@ -1,18 +1,27 @@
 import { Vector3 } from "three";
 
 export default class Vectorfield {
-
-    constructor(size) {
-        this.size = size;
+    /**
+     * @param {Vector3} resolution
+     */
+    constructor(resolution) {
+        this.resolution = resolution;
+        this.size = new Vector3(10, 10, 10);
         this.strength = 1;
-        this._volumeSize = this.size.x * this.size.y * this.size.z;
-        this._values = new Array(this.volumeSize)
+        this._totalSize = this.size.x * this.size.y * this.size.z;
+        this._totalResolution = this.resolution.x * this.resolution.y * this.resolution.z;
+        this._values = new Array(this.totalResolution)
             .fill(null)
             .map(e => new Vector3(0, 0, 0));
         this._centerPos = new Vector3(
             (this.size.x - 1) / 2,
             (this.size.y - 1) / 2,
             (this.size.z - 1) / 2
+        );
+        this._centerRealPos = new Vector3(
+            (this.resolution.x - 1) / 2,
+            (this.resolution.y - 1) / 2,
+            (this.resolution.z - 1) / 2
         );
     }
 
@@ -36,10 +45,24 @@ export default class Vectorfield {
     }
 
     /**
-     * @return {number}
+     * @return {Vector3}
      */
-    get volumeSize() {
-        return this._volumeSize;
+    get centerRealPos() {
+        return this._centerRealPos;
+    }
+
+    /**
+     * @return {Number}
+     */
+    get totalSize() {
+        return this._totalSize;
+    }
+
+    /**
+     * @return {Number}
+     */
+    get totalResolution() {
+        return this._totalResolution;
     }
 
     /**
@@ -76,7 +99,7 @@ export default class Vectorfield {
      * @return {Vector3}
      */
     getAt(x, y, z) {
-        return this._values[x + this.size.y * (y + this.size.z * z)];
+        return this._values[x + this.resolution.y * (y + this.resolution.z * z)];
     }
 
     /**
@@ -105,7 +128,7 @@ export default class Vectorfield {
     }
 
     forAllPositions(callback) {
-        for (let x = 0; x < this.size.x; x++) for (let y = 0; y < this.size.y; y++) for (let z = 0; z < this.size.z; z++) {
+        for (let x = 0; x < this.resolution.x; x++) for (let y = 0; y < this.resolution.y; y++) for (let z = 0; z < this.resolution.z; z++) {
             callback(new Vector3(x, y, z));
         }
     }
@@ -130,25 +153,21 @@ export default class Vectorfield {
      * @return {Vector3}
      */
     getForceAtPos(pos) {
-        return this.getForceAt(pos.x, pos.y, pos.z);
-    }
+        let realPos = this.toRealPos(pos);
 
-    /**
-     * @param {Number} x
-     * @param {Number} y
-     * @param {Number} z
-     * @return {Vector3}
-     */
-    getForceAt(x, y, z) {
         // For now, return no force when outside the vector field.
-        if ((x < 0 || x > this.size.x - 1) || (y < 0 || y > this.size.y - 1) || (z < 0 || z > this.size.z - 1)) return new Vector3(0, 0, 0);
-        let lowerX = Math.floor(x);
-        let lowerY = Math.floor(y);
-        let lowerZ = Math.floor(z);
+        if ((realPos.x < 0 || realPos.x > this.resolution.x - 1)
+            || (realPos.y < 0 || realPos.y > this.resolution.y - 1)
+            || (realPos.z < 0 || realPos.z > this.resolution.z - 1))
+            return new Vector3(0, 0, 0);
 
-        let higherX = Math.ceil(x);
-        let higherY = Math.ceil(y);
-        let higherZ = Math.ceil(z);
+        let lowerX = Math.floor(realPos.x);
+        let lowerY = Math.floor(realPos.y);
+        let lowerZ = Math.floor(realPos.z);
+
+        let higherX = Math.ceil(realPos.x);
+        let higherY = Math.ceil(realPos.y);
+        let higherZ = Math.ceil(realPos.z);
 
         let p000 = this.getAt(lowerX, lowerY, lowerZ);
         let p100 = this.getAt(higherX, lowerY, lowerZ);
@@ -160,10 +179,31 @@ export default class Vectorfield {
         let p111 = this.getAt(higherX, higherY, higherZ);
 
         return trilinearInterpolation(p000, p100, p010, p110, p001, p101, p011, p111)
-            .normalize()
             .multiplyScalar(this.strength);
     }
 
+    /**
+     * @param {Number} x
+     * @param {Number} y
+     * @param {Number} z
+     * @return {Vector3}
+     */
+    getForceAt(x, y, z) {
+        let pos = new Vector3(x, y, z);
+        return this.getForceAtPos(pos);
+    }
+
+    toRealPos(pos) {
+        return pos.clone()
+            .divide(this.size)
+            .multiply(this.resolution);
+    }
+
+    fromRealPos(pos) {
+        return pos.clone()
+            .divide(this.resolution)
+            .multiply(this.size);
+    }
 }
 
 function linearInterpolation(p1, p2) {

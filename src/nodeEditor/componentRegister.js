@@ -89,7 +89,7 @@ const componentRegister = {
         this.arithmetic.register(new OperationComponent("Power", MathOperations.power, { socket: numberSocket }));
         this.arithmetic.register(new SingleOperationComponent("Square Root", MathOperations.sqrt, { socket: numberSocket }));
 
-        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos.clone(), vector3Socket));
+        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerRealPos.clone(), vector3Socket));
         this.input.register(this.positionComponent);
 
         this.shape.register(new ShaperComponent());
