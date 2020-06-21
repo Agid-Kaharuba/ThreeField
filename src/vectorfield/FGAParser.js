@@ -66,7 +66,7 @@ const FGAParser = {
     writeBuffer(vectorfield) {
         let vectors = vectorfield.getFloatArray();
         let data = [
-            vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,
+            vectorfield.resolution.x, vectorfield.resolution.y, vectorfield.resolution.z,
             -1, -1, -1,
             1, 1, 1,
             ...vectors

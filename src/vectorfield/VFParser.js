@@ -54,7 +54,7 @@ const VFParser = {
         let vectors = vectorfield.getFloatArray();
 
         let data = ["V", "F", "_", "V",
-            vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,
+            vectorfield.resolution.x, vectorfield.resolution.y, vectorfield.resolution.z,
             ...vectors];
 
         return struct.pack(`<4c3H${vectors.length}f`, data);
