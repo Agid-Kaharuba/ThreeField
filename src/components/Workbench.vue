@@ -8,8 +8,8 @@
         </div>
 
         <div id="control-panel" class="tool-panel">
-            <button @click="onDebugClicked" class="control-button">Debug</button>
-            <button @click="onProcessClicked" class="control-button">Execute and Set</button>
+<!--            <button @click="onDebugClicked" class="control-button">Debug</button>-->
+            <button @click="onProcessClicked" class="control-button">Generate</button>
         </div>
     </div>
 </template>
