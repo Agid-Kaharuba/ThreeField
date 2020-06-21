@@ -1,6 +1,5 @@
-import Rete, {Input} from "rete";
+import Rete from "rete";
 import { takeVector3, vector3Socket } from "../sockets";
-import { Vector3 } from "three";
 import CustomInput from "../customInput";
 
 export default class OutputComponent extends Rete.Component {

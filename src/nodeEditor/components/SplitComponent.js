@@ -1,6 +1,5 @@
 import { numberSocket, takeVector3, vector3Socket } from "../sockets";
-import Rete, { Input } from "rete";
-import { Vector3 } from "three";
+import Rete from "rete";
 import Vector3Control from "../controls/Vector3Control";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -21,7 +20,7 @@ export default class SplitComponent extends Rete.Component {
             .addOutput(new CustomOutput("z", numberSocket, { extra: "Z" }));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         let input = takeVector3(inputs["vector"][0] || node.data.vector);
 
         outputs["x"] = input.x;

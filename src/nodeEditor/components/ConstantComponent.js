@@ -14,7 +14,7 @@ export default class ConstantComponent extends Rete.Component {
         node.addOutput(new CustomOutput("out", this.socket));
     }
 
-    worker(node, inputs, outputs, ...args) {
+    async worker(node, inputs, outputs, ...args) {
         if (typeof this.constant === "function") {
             outputs["out"] = this.constant();
         } else {

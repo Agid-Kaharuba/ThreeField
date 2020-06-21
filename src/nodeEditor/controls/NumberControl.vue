@@ -2,7 +2,7 @@
     <div class="number-control">
         <label>{{label}}</label>
         <input type="number" step="any"
-               :readonly="readonly" @dblclick.stop v-model="value" @input="change"/>
+               :readonly="readonly" @dblclick.stop v-model.number="value" @input="change"/>
     </div>
 </template>
 
@@ -29,7 +29,13 @@
 
         mounted() {
             if (!this.rkey) return;
-            this.putData(this.rkey, this.value);
+            let savedData = this.getData(this.rkey);
+
+            if (savedData) {
+                this.value = savedData;
+            } else {
+                this.putData(this.rkey, this.value);
+            }
         },
 
         methods: {

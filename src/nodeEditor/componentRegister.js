@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "./sockets";
+import { numberSocket, shapeSocket, vector3Socket } from "./sockets";
 import OutputComponent from "./components/OutputComponent";
 import NumberComponent from "./components/NumberComponent";
 import Vector3Component from "./components/Vector3Component";
@@ -15,6 +15,11 @@ import VFR from "../vectorfield/VFR";
 import ExplodeComponent from "./components/ExplodeComponent";
 import RotateAroundComponent from "./components/RotateAroundComponent";
 import VectorLerpComponent from "./components/VectorLerpComponent";
+import RandomComponent from "./components/RandomComponent";
+import SphereComponent from "./components/SphereComponent";
+import ShaperComponent from "./components/ShaperComponent";
+import CubeComponent from "./components/CubeComponent";
+import CombinedShape from "./shapes/CombinedShape";
 
 const componentRegister = {
     outputComponent: new OutputComponent(),
@@ -24,9 +29,14 @@ const componentRegister = {
     vector: new ComponentCategory("Vector"),
     arithmetic: new ComponentCategory("Arithmetic"),
     input: new ComponentCategory("Input"),
+    shape: new ComponentCategory("Shape"),
 
     injectPosition(pos) {
         this.positionComponent.constant = pos;
+    },
+
+    generateConstants() {
+        this.randomConstant = Math.random();
     },
 
     getPosition() {
@@ -42,7 +52,8 @@ const componentRegister = {
             ...this.common.getAll(),
             ...this.vector.getAll(),
             ...this.arithmetic.getAll(),
-            ...this.input.getAll()];
+            ...this.input.getAll(),
+            ...this.shape.getAll()];
     },
 
     isSingledOut(component) {
@@ -56,6 +67,8 @@ const componentRegister = {
         this.common.register(new Vector3Component());
         this.common.register(new ExplodeComponent());
         this.common.register(new RotateAroundComponent());
+        this.common.register(new RandomComponent("Random"));
+        this.common.register(new RandomComponent("Constant Random", { fixedValue: () => this.randomConstant }));
 
         this.vector.register(new SplitComponent());
         this.vector.register(new SingleOperationComponent("Normalize", Vector3Operations.normalize, { socket: vector3Socket }));
@@ -76,8 +89,21 @@ const componentRegister = {
         this.arithmetic.register(new OperationComponent("Power", MathOperations.power, { socket: numberSocket }));
         this.arithmetic.register(new SingleOperationComponent("Square Root", MathOperations.sqrt, { socket: numberSocket }));
 
-        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerPos, vector3Socket));
+        this.input.register(new ConstantComponent("Center", () => VFR.vectorfield.centerRealPos.clone(), vector3Socket));
         this.input.register(this.positionComponent);
+
+        this.shape.register(new ShaperComponent());
+        this.shape.register(new SphereComponent());
+        this.shape.register(new CubeComponent());
+        this.shape.register(new OperationComponent("Union",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.union),
+            { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Intersect",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.intersect),
+            { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Difference",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.difference),
+            { socket: shapeSocket }));
     },
 
     /**
@@ -88,6 +114,7 @@ const componentRegister = {
             || this.vector.validate(component)
             || this.arithmetic.validate(component)
             || this.input.validate(component)
+            || this.shape.validate(component)
     }
 };
 

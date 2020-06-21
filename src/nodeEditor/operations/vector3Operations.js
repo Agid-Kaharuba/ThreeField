@@ -12,5 +12,5 @@ export const Vector3Operations = {
         if (v instanceof Vector3) {
             return v.clone().length();
         }
-    }
+    },
 };

@@ -1,6 +1,6 @@
 import Vectorfield from "./vectorfield";
-import {OBJLoader} from "three/examples/jsm/loaders/OBJLoader";
-import {Vector3} from "three";
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader";
+import { Vector3 } from "three";
 import VectorFieldArrows from "./vectorFieldArrows";
 
 const VFR = {createArrows, initialise, animate};
@@ -14,15 +14,20 @@ let lastArrowGroup;
 
 function createArrows() {
     let arrows = new VectorFieldArrows(arrowGeometry);
-    arrows.generate(VFR.vectorfield.volumeSize);
+    arrows.generate(VFR.vectorfield.totalSize);
 
-    VFR.vectorfield.forAllVectors((vec, pos) => {
-        let meshState = arrows.findClosestMeshState(vec);
+    for (let x = 0; x < VFR.vectorfield.size.x; x++) for (let y = 0; y < VFR.vectorfield.size.y; y++) for (let z = 0; z < VFR.vectorfield.size.z; z++) {
+        let pos = new Vector3(x, y, z);
+        let vector = VFR.vectorfield.getForceAtPos(pos);
+        let meshState = arrows.findClosestMeshState(vector);
+
         if (meshState)
-            meshState.setState(vec, pos.multiplyScalar(VFR.spacing));
-    });
+            meshState.setState(vector, pos.multiplyScalar(VFR.spacing));
+    }
 
-    console.log("Created vectorfield of volume", VFR.vectorfield.volumeSize, " with " , arrows.group.children.length, " vector mesh arrows!");
+    console.log("Created vectorfield of volume", VFR.vectorfield.totalSize,
+        "and resolution", VFR.vectorfield.totalResolution,
+        "with" , arrows.group.children.length, "arrow variety");
     addArrowsToScene(arrows.group);
 }
 

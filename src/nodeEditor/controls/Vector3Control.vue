@@ -2,13 +2,13 @@
     <div class="vector3-control">
         <label>X</label>
         <input type="number" step="any"
-               @dblclick.stop v-model="value.x" @input="change"/>
+               @dblclick.stop v-model.number="value.x" @input="change"/>
         <label>Y</label>
         <input type="number" step="any"
-               @dblclick.stop v-model="value.y" @input="change"/>
+               @dblclick.stop v-model.number="value.y" @input="change"/>
         <label>Z</label>
         <input type="number" step="any"
-               @dblclick.stop v-model="value.z" @input="change"/>
+               @dblclick.stop v-model.number="value.z" @input="change"/>
     </div>
 </template>
 
@@ -34,6 +34,11 @@
 
         mounted() {
             if (!this.rkey) return;
+            let savedData = this.getData(this.rkey);
+
+            if (savedData) {
+                this.value = new Vector3(savedData.x, savedData.y, savedData.z);
+            }
             this.putData(this.rkey, this.value);
         },
 

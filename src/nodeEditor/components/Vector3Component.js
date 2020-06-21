@@ -1,4 +1,4 @@
-import { numberSocket, vector3Socket } from "../sockets";
+import { numberSocket, takeValue, vector3Socket } from "../sockets";
 import Rete from "rete";
 import NumberControl from "../controls/NumberControl";
 import { Vector3 } from "three";
@@ -25,10 +25,10 @@ export default class Vector3Component extends Rete.Component {
             .addOutput(new CustomOutput("out", vector3Socket));
     }
 
-    worker(node, inputs, outputs, ...args) {
-        let x = inputs["x"][0] || node.data.x || 0;
-        let y = inputs["y"][0] || node.data.y || 0;
-        let z = inputs["z"][0] || node.data.z || 0;
+    async worker(node, inputs, outputs, ...args) {
+        let x = takeValue(inputs["x"][0] || node.data.x || 0);
+        let y = takeValue(inputs["y"][0] || node.data.y || 0);
+        let z = takeValue(inputs["z"][0] || node.data.z || 0);
 
         outputs["out"] = new Vector3(x, y, z);
     }

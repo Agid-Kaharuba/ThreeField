@@ -1,4 +1,4 @@
-import { valueSocket } from "../sockets";
+import { takeValue, valueSocket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -20,7 +20,7 @@ export default class SingleOperationComponent extends Rete.Component {
             .addOutput(new CustomOutput("out", this.outSocket));
     }
 
-    worker(node, inputs, outputs, ...args) {
-        outputs["out"] = this.operation(inputs["in"][0] || node.data.in);
+    async worker(node, inputs, outputs, ...args) {
+        outputs["out"] = this.operation(takeValue(inputs["in"][0] || node.data.in));
     }
 }
