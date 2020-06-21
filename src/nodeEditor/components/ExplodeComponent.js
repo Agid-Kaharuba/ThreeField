@@ -1,4 +1,4 @@
-import { numberSocket, takeValue, vector3Socket } from "../sockets";
+import { numberSocket, takeValue, takeVector3, vector3Socket } from "../sockets";
 import Rete from "rete";
 import CustomInput from "../customInput";
 import CustomOutput from "../customOutput";
@@ -12,6 +12,7 @@ export default class ExplodeComponent extends Rete.Component {
     }
 
     async builder(node) {
+        let centerInput = new CustomInput("center", vector3Socket, { extra: "Center" });
         let strengthInput = new CustomInput("strength", numberSocket, { extra: "Strength" });
         let distancing = new CustomInput("distancing", numberSocket, { extra: "Distancing"});
 
@@ -20,17 +21,20 @@ export default class ExplodeComponent extends Rete.Component {
 
         node.addOutput(new CustomOutput("out", vector3Socket))
             .addInput(strengthInput)
-            .addInput(distancing);
+            .addInput(distancing)
+            .addInput(centerInput);
     }
 
     async worker(node, inputs, outputs, ...args) {
+        let center = inputs["center"][0]
+            ? VFR.vectorfield.toRealPos(takeVector3(inputs["center"][0]))
+            : VFR.vectorfield.centerRealPos.clone();
         let strength = inputs["strength"][0] !== undefined ? takeValue(inputs["strength"][0]) : node.data.strength;
         let distancing = inputs["distancing"][0] !== undefined
             ? takeValue(inputs["distancing"][0])
             : node.data.distancing;
 
-        let vector = VFR.vectorfield.centerRealPos.clone()
-            .sub(componentRegister.getPosition());
+        let vector = center.sub(componentRegister.getPosition());
         let multiplier;
 
         if (distancing > 0) {
