@@ -10,6 +10,11 @@
         <div id="control-panel" class="tool-panel">
 <!--            <button @click="onDebugClicked" class="control-button">Debug</button>-->
             <button @click="onProcessClicked" class="control-button">Generate</button>
+
+            <div class="resolution-input">
+                <label>Resolution</label>
+                <input type="number" min="8" max="32" step="1" :value="resolution" @change="onResolutionChanged"/>
+            </div>
         </div>
     </div>
 </template>
@@ -17,6 +22,8 @@
 <script>
     import nodeEditor from "../nodeEditor";
     import { Vector3 } from "three";
+    import VFR from "../vectorfield/VFR";
+    import Vectorfield from "../vectorfield/vectorfield";
 
     export default {
         name: "Workbench",
@@ -27,8 +34,11 @@
         },
 
         data: () => ({
-
         }),
+
+        computed: {
+            resolution: () => VFR.vectorfield.resolution.x
+        },
 
         methods: {
 
@@ -39,6 +49,13 @@
 
             async onProcessClicked() {
                 await nodeEditor.generateVectorfield();
+            },
+
+            async onResolutionChanged(event) {
+                let newResValue = parseInt(event.target.value);
+                let newResolution = new Vector3(newResValue, newResValue, newResValue);
+                VFR.vectorfield = new Vectorfield(newResolution, VFR.vectorfield.size, VFR.vectorfield.strength);
+                await nodeEditor.updateVectorfield();
             }
         }
     }
@@ -68,5 +85,17 @@
 
     .control-button {
         margin: 8px;
+    }
+
+    .resolution-input input {
+        width: 6vw;
+    }
+
+    .resolution-input label {
+        color: lightgray;
+    }
+
+    .resolution-input {
+        margin: 4px;
     }
 </style>

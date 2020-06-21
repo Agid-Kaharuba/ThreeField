@@ -114,10 +114,23 @@ const nodeEditor = {
         }
     },
 
+    /**
+     * Generate a new vectorfield with new values and new random values.
+     * @return {Promise<void>}
+     */
     async generateVectorfield() {
         componentRegister.generateConstants();
         await this.abortVectorfieldProcess();
         await this.processVectorField(2000);
+    },
+
+    /**
+     * Update the vectorfield based on changes on the vectorfield.
+     * @return {Promise<void>}
+     */
+    async updateVectorfield() {
+        await this.abortVectorfieldProcess();
+        await this.processVectorField();
     },
 
     /**
