@@ -3,11 +3,13 @@ import { Vector3 } from "three";
 export default class Vectorfield {
     /**
      * @param {Vector3} resolution
+     * @param {Vector3} size
+     * @param {Number} strength
      */
-    constructor(resolution) {
+    constructor(resolution, size, strength) {
         this.resolution = resolution;
-        this.size = new Vector3(10, 10, 10);
-        this.strength = 1;
+        this.size = size || new Vector3(10, 10, 10);
+        this.strength = strength || 1;
         this._totalSize = this.size.x * this.size.y * this.size.z;
         this._totalResolution = this.resolution.x * this.resolution.y * this.resolution.z;
         this._values = new Array(this.totalResolution)
@@ -28,8 +30,8 @@ export default class Vectorfield {
     /**
      * @return {Vectorfield}
      */
-    clone() {
-        return new Vectorfield(this.resolution);
+    cloneProperties() {
+        return new Vectorfield(this.resolution, this.size, this.strength);
     }
 
     /**

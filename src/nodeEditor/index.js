@@ -6,6 +6,10 @@ import componentRegister from "./componentRegister";
 import { Vector3 } from "three";
 import VFR from "../vectorfield/VFR";
 
+let shouldProcessVectorfield;
+let isProcessingVectorfield;
+let processLock;
+
 const nodeEditor = {
 
     initialise() {
@@ -44,6 +48,7 @@ const nodeEditor = {
         });
 
         this.editor.on("process connectioncreated connectionremoved", async () => {
+            console.log("process editor!");
             await this.abortVectorfieldProcess();
             await this.processVectorField();
         });
@@ -59,9 +64,13 @@ const nodeEditor = {
     },
 
     async processVectorField(speed) {
-        this.shouldProcessVectorfield = true;
-        this.isProcessingVectorfield = true;
-        let vectorfield = VFR.vectorfield.clone();
+        // Make sure that there is no more than 1 process happening at the same time.
+        if (processLock) return;
+        processLock = true;
+
+        shouldProcessVectorfield = true;
+        isProcessingVectorfield = true;
+        let vectorfield = VFR.vectorfield.cloneProperties();
         let pos = new Vector3();
         let editorData = this.editor.toJSON();
         let i = 0;
@@ -69,9 +78,15 @@ const nodeEditor = {
 
         for (let x = 0; x < vectorfield.resolution.x; x++) for (let y = 0; y < vectorfield.resolution.y; y++) for (let z = 0; z < vectorfield.resolution.z; z++) {
             pos.set(x, y, z);
+
+            if (!shouldProcessVectorfield) {
+                await this.engine.abort();
+                break;
+            }
+
             componentRegister.injectPosition(pos);
             await this.engine.abort();
-            await this.engine.process(editorData);
+            await this.engine.process(editorData, this.mainOutputNode.id);
             let result = componentRegister.getResult();
             vectorfield.setAtPos(pos, result);
 
@@ -79,23 +94,22 @@ const nodeEditor = {
             if (i++ >= finalSpeed) {
                 i = 0;
                 await new Promise(res => setTimeout(res, 40));
-
-                if (!this.shouldProcessVectorfield) {
-                    this.isProcessingVectorfield = false;
-                    return;
-                }
             }
         }
-        VFR.vectorfield = vectorfield;
-        VFR.createArrows();
-        this.shouldProcessVectorfield = false;
-        this.isProcessingVectorfield = false;
+
+        if (shouldProcessVectorfield) {
+            VFR.vectorfield = vectorfield;
+            VFR.createArrows();
+            shouldProcessVectorfield = false;
+        }
+        isProcessingVectorfield = false;
+        processLock = false;
     },
 
     async abortVectorfieldProcess() {
-        this.shouldProcessVectorfield = false;
+        shouldProcessVectorfield = false;
 
-        while (this.isProcessingVectorfield) {
+        while (isProcessingVectorfield) {
             await new Promise(res => setTimeout(res));
         }
     },
