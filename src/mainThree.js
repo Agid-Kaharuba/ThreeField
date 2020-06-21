@@ -14,10 +14,6 @@ export function attachToCanvas() {
     canvas = document.querySelector("#canvas");
     boundingRect = canvas.getBoundingClientRect();
 
-    // Create renderer.
-    renderer = new THREE.WebGLRenderer();
-    renderer.setSize(boundingRect.width, boundingRect.height);
-
     // Setup scene.
     let scene = new THREE.Scene();
     let visualizerGroup = new Group();
@@ -29,6 +25,10 @@ export function attachToCanvas() {
     camera = new THREE.PerspectiveCamera(75, boundingRect.width / boundingRect.height, 0.1, 500);
     camera.position.z = 10;
     camera.position.x = 10;
+
+    // Create renderer.
+    renderer = new THREE.WebGLRenderer();
+    renderer.setSize(boundingRect.width, boundingRect.height);
 
     // Add renderer to html dom.
     canvas.appendChild(renderer.domElement);
@@ -64,8 +64,4 @@ export function updateCanvasSize() {
 
     // Set canvas size to new size.
     renderer.setSize(width, height);
-}
-export function getRenderer()
-{
-  return renderer;
 }

@@ -1,89 +1,23 @@
 import * as THREE from "three";
-import {getRenderer} from "../mainThree.js";
 import VFR from "../vectorfield/VFR";
-import vertexShaderSource from '../shaders/vertexShaderSource.glsl'
-import fragmentShaderSource from '../shaders/fragmentShaderSource.glsl'
-import fragmentShaderPosition from '../shaders/fragmentShaderPosition.glsl'
-import {GPUComputationRenderer} from 'three/examples/jsm/misc/GPUComputationRenderer'
 
-let gpuCompute;
-let renderer;
-let uniforms;
-let points;
-let particleMaterial;
+
 let geometry;
 let vertices;
 let velocity;
 let lifetime;
-let numParticles = 10000;
+let numParticles;
 let color = 0xFFFFFF;
 let clock = new THREE.Clock();
-let time;
-let velocityVariable;
-let positionVariable;
-let positionUniforms;
-let velocityUniforms;
 
 //object.material.color.setHex(0xff0000);
 
-
-
-function initComputeRenderer()
-{
-  gpuCompute = new GPUComputationRenderer(100, 100, getRenderer());
-
-  var dtPosition = gpuCompute.createTexture();
-  //var dtVelocity = gpuCompute.createTexture();
-
-  fillTexture(dtPosition);
-
-  //velocityVariable = gpuCompute.addVariable( "textureVelocity", fragmentShaderPosition, dtVelocity);
-  positionVariable = gpuCompute.addVariable( "texturePosition", fragmentShaderPosition, dtPosition);
-
-  gpuCompute.setVariableDependencies( positionVariable, [ positionVariable ] );
-  //gpuCompute.setVariableDependencies( positionVariable, [ positionVariable, velocityVariable ] );
-
-  positionUniforms = positionVariable.material.uniforms;
-	//velocityUniforms = velocityVariable.material.uniforms;
-
-	positionUniforms[ "delta" ] = { value: 0.0 };
-	//velocityUniforms[ "delta" ] = { value: 0.0 };
-  var error = gpuCompute.init();
-  if(error != null)
-  {
-    console.error(error);
-  }
-}
-
-function fillTexture(texturePos)
-{
-  var posArray = texturePos.image.data;
-  for(let i = 0, k = posArray.length; i < k; i+=3)
-  {
-    posArray[i] = Math.random() * (VFR.vectorfield.size.x -1);
-    posArray[i + 1] = Math.random() * (VFR.vectorfield.size.y -1);
-    posArray[i + 2] = Math.random() * (VFR.vectorfield.size.z -1);
-  }
-}
 function animate()
 {
-    var delta = clock.getDelta();
-    positionUniforms[ "delta" ].value = delta;
-    //console.log(VFR.vectorfield);
-    gpuCompute.compute();
-    updateVF();
-    uniforms["texturePosition"].value = gpuCompute.getCurrentRenderTarget(positionVariable).texture;
-    //uniforms["textureVelocity"].value = gpuCompute.getCurrentRenderTarget(velocityVariable).texture;
-
-
-   //moveVertices();
+   moveVertices();
    // This forces the geometry to be re-rendered
-   //geometry.dispose();
+   geometry.dispose();
 }
-
-
-
-
 
 function resetParticles() // click to reset particle
 {
@@ -140,25 +74,9 @@ function moveVertices() {
 
 }
 
-function updateVF()
-{
-  if(VFR.vectorfield.dirty)
-  {
-    //console.log(points.particleMaterial);
-    points.material.uniforms.vectorfield.value = VFR.vectorfield.getVectorArray();
-    points.material.uniforms.vectorfield_size.value = VFR.vectorfield.size;
-    points.material.uniforms.vectorfield_strength.value = VFR.vectorfield.strength;
-    positionUniforms["vectorfield"] = {value: VFR.vectorfield.getVectorArray()};
-    positionUniforms["vectorfield_size"] = {value: VFR.vectorfield.size};
-    positionUniforms["vectorfield_strength"] = {value: VFR.vectorfield.strength};
-    VFR.vectorfield.dirty = false;
-  }
-}
-
 function initialise(scene)
 {
-
-    //numParticles = 1000;
+    numParticles = 1000;
     lifetime = new Float32Array( numParticles );
     vertices = new Float32Array(numParticles * 3);
     velocity = new Float32Array(numParticles * 3);
@@ -173,24 +91,14 @@ function initialise(scene)
         lifetime[i] = Math.random() * 4;
     }
 
-    uniforms = {
-      texturePosition: {value: null},
-      textureVelocity: {value: null},
-      vectorfield: {value: VFR.vectorfield.getVectorArray()},
-      vectorfield_size: {type: 'vec3', value: VFR.vectorfield.size},
-      vectorfield_strength: {type: 'f', value: VFR.vectorfield.strength}
-    };
     // Create particles {{{
     let texture = new THREE.TextureLoader().load('/assets/particle1.png');
     geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
-    particleMaterial = new THREE.ShaderMaterial({uniforms: uniforms,
-    vertexShader: vertexShaderSource,
-    fragmentShader: fragmentShaderSource
-  });
-    //particleMaterial.map = texture
-    points = new THREE.Points(geometry, particleMaterial);
-    initComputeRenderer();
+    let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.3, alphaTest: 0.5, transparent: true});
+    particleMaterial.map = texture
+    let points = new THREE.Points(geometry, particleMaterial);
+
     scene.add(points);
     // }}}
 

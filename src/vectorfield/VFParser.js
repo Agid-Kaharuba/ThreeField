@@ -29,7 +29,7 @@ async function readBlob(blob) {
                 let vectors = completeData.slice(7);
 
                 let vectorfield = new Vectorfield(size);
-                vectorfield.fillFromFloatArray(vectors);
+                vectorfield.fillFrom1DArray(vectors);
                 resolve(vectorfield);
             }
             reject(`Unsupported data type ${dataType}`)
@@ -51,6 +51,8 @@ function writeBlob(vectorfield) {
  */
 function writeBuffer(vectorfield) {
     let vectors = vectorfield.getFloatArray();
+
+    console.log(vectors);
 
     let data = ["V", "F", "_", "V",
         vectorfield.size.x, vectorfield.size.y, vectorfield.size.z,

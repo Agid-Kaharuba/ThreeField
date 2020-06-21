@@ -5,7 +5,6 @@ export default class Vectorfield {
     constructor(size) {
         this.size = size;
         this.strength = 1;
-        this.dirty = true;
         this._volumeSize = this.size.x * this.size.y * this.size.z;
         this._values = new Array(this.volumeSize)
             .fill(null)
@@ -20,7 +19,7 @@ export default class Vectorfield {
     /**
      * @param {Number[]} arr
      */
-    fillFromFloatArray(arr) {
+    fillFrom1DArray(arr) {
         let valuesIndex = 0;
 
         for (let i = 0; i < arr.length; i += 3) {
@@ -44,11 +43,11 @@ export default class Vectorfield {
     }
 
     /**
-     * @return {Float32Array}
+     * @return {Number[]}
      */
     getFloatArray() {
         let resultIndex = 0;
-        let result = new Float32Array(this._values.length * 3);
+        let result = new Array(this._values.length * 3);
 
         for (let vector of this._values) {
             result[resultIndex++] = vector.x;
@@ -88,22 +87,18 @@ export default class Vectorfield {
     }
 
     setAtIndex(index, vector) {
-        this.dirty = true;
         this.getAtIndex(index).copy(vector);
     }
 
     setAt(x, y, z, vector) {
-        this.dirty = true;
         this.getAt(x, y, z).copy(vector);
     }
 
     setAtPos(pos, vector) {
-        this.dirty = true;
         this.getAtPos(pos).copy(vector);
     }
 
     setAll(vector) {
-        this.dirty = true;
         this.forAllVectors((vec) => {
             vec.copy(vector);
         });
@@ -125,7 +120,6 @@ export default class Vectorfield {
      * Useful for testing.
      */
     randomizeAll() {
-        this.dirty = true;
         this.forAllVectors((vec) => {
             vec.set((Math.random() * 2) - 1, (Math.random() * 2) - 1, (Math.random() * 2) - 1);
         });
@@ -146,7 +140,7 @@ export default class Vectorfield {
      * @return {Vector3}
      */
     getForceAt(x, y, z) {
-        // As a safeguard, return no force when outside the vector field.
+        // For now, return no force when outside the vector field.
         if ((x < 0 || x > this.size.x - 1) || (y < 0 || y > this.size.y - 1) || (z < 0 || z > this.size.z - 1)) return new Vector3(0, 0, 0);
         let lowerX = Math.floor(x);
         let lowerY = Math.floor(y);
