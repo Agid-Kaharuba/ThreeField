@@ -6,7 +6,9 @@ let geometry;
 let vertices;
 let velocity;
 let lifetime;
-let numParticles;
+let numParticles = 2000;
+let points;
+let mainScene;
 let color = 0xFFFFFF;
 let clock = new THREE.Clock();
 
@@ -76,7 +78,7 @@ function moveVertices() {
 
 function initialise(scene)
 {
-    numParticles = 1000;
+    mainScene = scene;
     lifetime = new Float32Array( numParticles );
     vertices = new Float32Array(numParticles * 3);
     velocity = new Float32Array(numParticles * 3);
@@ -97,11 +99,21 @@ function initialise(scene)
     geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
     let particleMaterial = new THREE.PointsMaterial({color: color, size: 0.3, alphaTest: 0.5, transparent: true});
     particleMaterial.map = texture
-    let points = new THREE.Points(geometry, particleMaterial);
+    points = new THREE.Points(geometry, particleMaterial);
 
     scene.add(points);
     // }}}
 
 }
 
-export default {initialise , animate}
+function setNumParticles(amount) {
+    numParticles = amount;
+
+    // Reinitialise on scene.
+    if (mainScene) {
+        mainScene.remove(points);
+        initialise(mainScene);
+    }
+}
+
+export default {initialise , animate, setNumParticles}
