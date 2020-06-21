@@ -95,11 +95,11 @@ const componentRegister = {
         this.shape.register(new ShaperComponent());
         this.shape.register(new SphereComponent());
         this.shape.register(new CubeComponent());
-        this.shape.register(new OperationComponent("Combine",
-            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.combined),
-            { socket: shapeSocket }));
         this.shape.register(new OperationComponent("Union",
             (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.union),
+            { socket: shapeSocket }));
+        this.shape.register(new OperationComponent("Intersect",
+            (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.intersect),
             { socket: shapeSocket }));
         this.shape.register(new OperationComponent("Difference",
             (s1, s2) => new CombinedShape(s1, s2, CombinedShape.Types.difference),

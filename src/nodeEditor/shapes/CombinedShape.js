@@ -3,8 +3,8 @@ import BaseShape from "./BaseShape";
 export default class CombinedShape extends BaseShape {
 
     static Types = {
-        combined: "combined",
         union: "union",
+        intersect: "intersect",
         difference: "difference"
     };
 
@@ -17,16 +17,16 @@ export default class CombinedShape extends BaseShape {
         super();
         this.shape1 = shape1;
         this.shape2 = shape2;
-        this.type = type || CombinedShape.Types.combined;
+        this.type = type || CombinedShape.Types.union;
     }
 
     isInBounds(pos) {
         let isInShape1 = this.shape1.isInBounds(pos);
         let isInShape2 = this.shape2.isInBounds(pos);
 
-        if (this.type === CombinedShape.Types.combined) {
+        if (this.type === CombinedShape.Types.union) {
             return isInShape1 || isInShape2;
-        } else if (this.type === CombinedShape.Types.union) {
+        } else if (this.type === CombinedShape.Types.intersect) {
             return isInShape1 && isInShape2;
         } else if (this.type === CombinedShape.Types.difference) {
             return (isInShape1 || isInShape2) && !(isInShape1 && isInShape2);
